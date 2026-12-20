@@ -1,13 +1,15 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Field, FieldArray, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import { FieldArray } from 'react-final-form-arrays';
+import withForm from '../../withForm';
 import { connect } from 'react-redux';
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 import { addManuscript } from '../../actions/manuscripts';
 import {
     renderTextField,
     renderMultiLineTextField,
-} from '../../components/shared/ReduxFormComponents';
+} from '../../components/shared/FormComponents';
 import { formFields, hiddenFormFields } from './recordFields';
 import DiacriticsWithArabicKeyBoard from '../../components/shared/DiacriticsWithArabicKeyBoard';
 
@@ -99,7 +101,6 @@ const validate = values => {
 
 const Form = ({
     selectedManuscript,
-    dispatch,
     handleSubmit,
     pristine,
     submitting,
@@ -108,11 +109,7 @@ const Form = ({
 }) => {
     return (
         <div>
-            <form
-                onSubmit={handleSubmit(values =>
-                    dispatch(addManuscript(values))
-                )}
-            >
+            <form onSubmit={handleSubmit}>
                 <DiacriticsWithArabicKeyBoard />
                 {formFields.map((label, index) => {
                     const isAuthors = label.type === 'authors';
@@ -249,12 +246,6 @@ const Form = ({
     );
 };
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Form.propTypes = propTypes;
-
 export default injectIntl(
     connect(({ manuscripts: { selectedManuscript } }) => ({
         initialValues: selectedManuscript
@@ -262,9 +253,6 @@ export default injectIntl(
             : { authors: [{ status: 'primary' }] },
         selectedManuscript,
     }))(
-        reduxForm({
-            form: 'add_update_record_form',
-            validate,
-        })(Form)
+        withForm(Form, addManuscript, validate)
     )
 );

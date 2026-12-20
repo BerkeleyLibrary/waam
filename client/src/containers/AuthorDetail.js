@@ -2,11 +2,10 @@ import React from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../intl';
 import Modal from 'react-bootstrap/Modal';
 import Loader from '../components/shared/Loader';
 import CustomPaper from '../components/shared/CustomPaper';
@@ -401,12 +400,6 @@ class AuthorDetail extends React.Component {
         })();
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-AuthorDetail.propTypes = propTypes;
 
 export default connect(({ authors, auth: { user } }) => ({ authors, user }))(
     injectIntl(AuthorDetail)

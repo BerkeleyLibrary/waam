@@ -5,11 +5,10 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../../intl';
 
 import { cleanUpNisbas } from '../../actions/nisbas';
 
@@ -74,17 +73,11 @@ class AddNisba extends React.Component {
                         />
                     </div>
                 )}
-                {!newRecord && <Form enableReinitialize={true} />}
+                {!newRecord && <Form />}
             </div>
         );
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-AddNisba.propTypes = propTypes;
 
 export default connect(({ nisbas, auth: { user } }) => ({ nisbas, user }))(
     injectIntl(AddNisba)

@@ -16,8 +16,8 @@ const groupRoutes = require('./groupRoutes');
 
 const crossreferencesRoutes = require('./crossReferencesRoutes');
 
-module.exports = function(app, passport) {
-    authRoutes(app, passport);
+module.exports = function(app) {
+    authRoutes(app);
     manuscriptsRoutes(app);
     authorRoutes(app);
     subjectRoutes(app);

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import Breadcrumb from '../shared/Breadcrumb';
 
@@ -253,11 +253,5 @@ const Help = ({ intl: { formatMessage }, history }) => {
         </div>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Help.propTypes = propTypes;
 
 export default injectIntl(Help);

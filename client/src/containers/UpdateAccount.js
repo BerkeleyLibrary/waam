@@ -2,7 +2,7 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import Breadcrumb from '../components/shared/Breadcrumb';
 
@@ -40,12 +40,6 @@ const AccountInfo = ({ auth, intl: { formatMessage } }) => {
         </div>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-AccountInfo.propTypes = propTypes;
 
 export default connect(({ auth }) => {
     return { auth };

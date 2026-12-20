@@ -1,12 +1,8 @@
 import React from 'react';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import LoginForm from '../../containers/login/LoginForm';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
 
 const messages = defineMessages({
     signin: {
@@ -26,7 +22,5 @@ const LoginPage = props => {
         </div>
     );
 };
-
-LoginPage.propTypes = propTypes;
 
 export default injectIntl(LoginPage);

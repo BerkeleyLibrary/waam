@@ -3,6 +3,11 @@ const { Author, Group, Nisba /*, Manuscript*/ } = require('../models/index');
 const { search, getQueryParts } = require('../utils/db-query');
 const Op = Sequelize.Op;
 
+function authorIncludes(user) {
+    const where = user?.admin ? undefined : { hidden: null };
+    return [Nisba, { model: Group, where, required: false }];
+}
+
 module.exports = {
     index: (req, res) => {
         const {
@@ -14,7 +19,7 @@ module.exports = {
 
         const where = [];
         // If admin, show hidden records.
-        if (admin !== 'true') {
+        if (admin !== 'true' || !req.user?.admin) {
             where.push({ hidden: null });
         }
         if (queryString) {
@@ -81,17 +86,16 @@ module.exports = {
                 ? [['updatedAt', 'DESC']]
                 : queryString ? [] : [['name', 'ASC']];
 
-        const include = [Nisba, Group];
+        const include = authorIncludes(req.user);
 
         search(req, res, Author, where, include, orderBy);
     },
     view: (req, res) => {
-        const include = [
-            Nisba,
-            Group /*, { model:Manuscript, attributes: ['title', 'aTitle', 'id'] }*/,
-        ];
+        const include = authorIncludes(req.user);
 
-        Author.findOne({ where: { id: req.params.id }, include })
+        const where = { id: req.params.id };
+        if (!req.user?.admin) where.hidden = null;
+        Author.findOne({ where, include })
             .then(item => {
                 res.json(item);
             })

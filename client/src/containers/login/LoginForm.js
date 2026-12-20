@@ -2,11 +2,12 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { Field, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import withForm from '../../withForm';
 
-import { withRouter } from 'react-router-dom';
+import { withRouter } from '../../router';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import Loader from '../../components/shared/Loader';
 
@@ -15,11 +16,7 @@ import { loginAction } from '../../actions/authActions';
 import {
     renderTextField,
     renderCheckbox,
-} from '../../components/shared/ReduxFormComponents';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
+} from '../../components/shared/FormComponents';
 
 const messages = defineMessages({
     signin: {
@@ -71,22 +68,16 @@ const validate = values => {
 
 const SignIn = props => {
     const {
-        dispatch,
         handleSubmit,
         pristine,
         reset,
         submitting,
         intl: { formatMessage },
         auth: { error },
-        history,
     } = props;
 
     return (
-        <form
-            onSubmit={handleSubmit(values =>
-                dispatch(loginAction(values, history))
-            )}
-        >
+        <form onSubmit={handleSubmit}>
             {error && <div className="alert alert-danger">{error}</div>}
             <div>
                 <Field
@@ -109,7 +100,7 @@ const SignIn = props => {
             <div>
                 <Field
                     name="remember"
-                    component={renderCheckbox}
+                    type="checkbox" component={renderCheckbox}
                     label={formatMessage(messages.rememberMe)}
                 />
             </div>
@@ -136,8 +127,6 @@ const SignIn = props => {
     );
 };
 
-SignIn.propTypes = propTypes;
-
 function marStateToProps(state) {
     const { auth } = state;
 
@@ -149,10 +138,7 @@ function marStateToProps(state) {
 export default withRouter(
     connect(marStateToProps)(
         injectIntl(
-            reduxForm({
-                form: 'singin', // a unique identifier for this form
-                validate,
-            })(SignIn)
+            withForm(SignIn, loginAction, validate)
         )
     )
 );

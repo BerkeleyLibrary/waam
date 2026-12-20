@@ -32,3 +32,12 @@ npm-debug.log
 /.settings
 /eclipse-classes
 /.idea
+
+.git
+.github
+**/node_modules
+**/build
+**/.env*
+secrets/
+client/test-results/
+client/playwright-report/

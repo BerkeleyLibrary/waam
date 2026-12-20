@@ -1,8 +1,8 @@
 import React from 'react';
 
-import { Field } from 'redux-form';
+import { Field, useField } from 'react-final-form';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { Popover, OverlayTrigger } from 'react-bootstrap';
 
@@ -47,8 +47,7 @@ const messages = defineMessages({
     },
     author: {
         id: 'app.search.label.author',
-        defaultMessage:
-            'enter author name or part of the name in Latin characters or Arabic',
+        defaultMessage: 'enter author name or part of the name in Latin characters or Arabic',
     },
     authorId: {
         id: 'app.search.label.author.id',
@@ -56,8 +55,7 @@ const messages = defineMessages({
     },
     aka: {
         id: 'app.search.label.aka',
-        defaultMessage:
-            "enter author's familiar name in Latin characters or Arabic",
+        defaultMessage: "enter author's familiar name in Latin characters or Arabic",
     },
     nisba: {
         id: 'app.search.label.nisba',
@@ -134,186 +132,118 @@ const messages = defineMessages({
     },
 });
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
+function SearchFormRow({ suffix = '', groupList, change, intl: { formatMessage } }) {
+    const { input } = useField(`fieldName${suffix}`);
+    const fieldName = input.value;
 
-class SearchFormRow extends React.Component {
-    state = {
-        fieldName: '',
-    };
+    const defaultPlaceholder = formatMessage(messages.keyword);
 
-    onFieldNameChange(value) {
-        this.setState({ fieldName: value });
-    }
+    const popoverContent = formatMessage(messages[fieldName] || messages.default);
 
-    componentWillReceiveProps(nextProps) {
-        const { fieldName } = nextProps;
-        if (fieldName && !this.state.fieldName) {
-            this.setState({ fieldName });
-        }
-    }
+    const inputGroupClassName = fieldName !== 'collectionNumber' ? 'input-group' : '';
 
-    render() {
-        const {
-            suffix = '',
-            groupList,
-            change,
-            intl: { formatMessage },
-        } = this.props;
+    const helpPopover = <Popover id="popover-record-search">{popoverContent}</Popover>;
 
-        const defaultPlaceholder = formatMessage(messages.keyword);
-
-        const popoverContent = this.state.fieldName
-            ? formatMessage(messages[this.state.fieldName])
-            : formatMessage(messages.default);
-
-        const inputGroupClassName =
-            this.state.fieldName !== 'collectionNumber' ? 'input-group' : '';
-
-        const helpPopover = (
-            <Popover id="popover-record-search">{popoverContent}</Popover>
-        );
-
-        return (
-            <div className="row">
-                <div className="col-sm-3">
-                    <div className="form-group">
-                        <label htmlFor={`search-field-name${suffix}`}>
-                            {formatMessage(messages.select)}
-                        </label>
-                        <Field
-                            name={`fieldName${suffix}`}
-                            component="select"
-                            className="form-control"
-                            id={`search-field-name${suffix}`}
-                            onChange={(event, value) =>
-                                this.onFieldNameChange(value)
-                            }
-                            style={{ verticalAlign: 'bottom' }}
-                        >
-                            <option value={''}>
-                                {formatMessage(messages.anyField)}
-                            </option>
-                            <option value={'waamdId'}>
-                                {formatMessage(messages.waamdIdField)}
-                            </option>
-                            <option value={'title'}>
-                                {formatMessage(messages.titleField)}
-                            </option>
-                            <option value={'subject'}>
-                                {formatMessage(messages.subjectField)}
-                            </option>
-                            <option value={'subjectId'}>
-                                {formatMessage(messages.subjectIdField)}
-                            </option>
-                            <option value={'author'}>
-                                {formatMessage(messages.authorField)}
-                            </option>
-                            <option value={'authorId'}>
-                                {formatMessage(messages.authorIdField)}
-                            </option>
-                            <option value={'aka'}>
-                                {formatMessage(messages.akaField)}
-                            </option>
-                            <option value={'nisba'}>
-                                {formatMessage(messages.nisbaField)}
-                            </option>
-                            <option value={'nisbaId'}>
-                                {formatMessage(messages.nisbaIdField)}
-                            </option>
-                            <option value={'died_date'}>
-                                {formatMessage(messages.died_dateField)}
-                            </option>
-                            <option value={'collection'}>
-                                {formatMessage(messages.collectionField)}
-                            </option>
-                            <option value={'collectionNumber'}>
-                                {formatMessage(messages.collectionNumberField)}
-                            </option>
-                        </Field>
-                    </div>
-                </div>
-                <div className="col-sm-9">
-                    {(() => {
-                        if (this.state.fieldName === 'collection') {
-                            return (
-                                <div className="form-group">
-                                    <label htmlFor={`query${suffix}`}>
-                                        {formatMessage(
-                                            messages.selectCollection
-                                        )}
-                                    </label>
-                                    <Field
-                                        name={`query${suffix}`}
-                                        component="select"
-                                        id={`query${suffix}`}
-                                        className="form-control"
-                                    >
-                                        <option value={''}>
-                                            {formatMessage(messages.choose)}
-                                        </option>
-                                        {groupList.map(group => (
-                                            <option
-                                                key={group.id}
-                                                value={group.name}
-                                            >
-                                                {group.name}
-                                            </option>
-                                        ))}
-                                    </Field>
-                                </div>
-                            );
-                        } else {
-                            return (
-                                <div className="form-group">
-                                    <label
-                                        htmlFor={`search-query-input${suffix}`}
-                                    >
-                                        {defaultPlaceholder}{' '}
-                                        <OverlayTrigger
-                                            trigger={['hover', 'focus']}
-                                            placement="right"
-                                            overlay={helpPopover}
-                                        >
-                                            <i className="fas fa-info-circle" />
-                                        </OverlayTrigger>
-                                    </label>
-                                    <div className={inputGroupClassName}>
-                                        <Field
-                                            name={`query${suffix}`}
-                                            component="input"
-                                            type="text"
-                                            className="form-control"
-                                            id={`search-query-input${suffix}`}
-                                            placeholder={defaultPlaceholder}
-                                            autoComplete="off"
-                                        />
-                                        {this.state.fieldName !==
-                                            'collectionNumber' && (
-                                            <div className="input-group-append">
-                                                <ArabicKeyboard
-                                                    change={value =>
-                                                        value &&
-                                                        change(
-                                                            `query${suffix}`,
-                                                            value
-                                                        )
-                                                    }
-                                                />
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            );
-                        }
-                    })()}
+    return (
+        <div className="row">
+            <div className="col-sm-3">
+                <div className="form-group">
+                    <label htmlFor={`search-field-name${suffix}`}>
+                        {formatMessage(messages.select)}
+                    </label>
+                    <select
+                        {...input}
+                        className="form-control"
+                        id={`search-field-name${suffix}`}
+                        style={{ verticalAlign: 'bottom' }}
+                    >
+                        <option value={''}>{formatMessage(messages.anyField)}</option>
+                        <option value={'waamdId'}>{formatMessage(messages.waamdIdField)}</option>
+                        <option value={'title'}>{formatMessage(messages.titleField)}</option>
+                        <option value={'subject'}>{formatMessage(messages.subjectField)}</option>
+                        <option value={'subjectId'}>
+                            {formatMessage(messages.subjectIdField)}
+                        </option>
+                        <option value={'author'}>{formatMessage(messages.authorField)}</option>
+                        <option value={'authorId'}>{formatMessage(messages.authorIdField)}</option>
+                        <option value={'aka'}>{formatMessage(messages.akaField)}</option>
+                        <option value={'nisba'}>{formatMessage(messages.nisbaField)}</option>
+                        <option value={'nisbaId'}>{formatMessage(messages.nisbaIdField)}</option>
+                        <option value={'died_date'}>
+                            {formatMessage(messages.died_dateField)}
+                        </option>
+                        <option value={'collection'}>
+                            {formatMessage(messages.collectionField)}
+                        </option>
+                        <option value={'collectionNumber'}>
+                            {formatMessage(messages.collectionNumberField)}
+                        </option>
+                    </select>
                 </div>
             </div>
-        );
-    }
+            <div className="col-sm-9">
+                {(() => {
+                    if (fieldName === 'collection') {
+                        return (
+                            <div className="form-group">
+                                <label htmlFor={`query${suffix}`}>
+                                    {formatMessage(messages.selectCollection)}
+                                </label>
+                                <Field
+                                    name={`query${suffix}`}
+                                    component="select"
+                                    id={`query${suffix}`}
+                                    className="form-control"
+                                >
+                                    <option value={''}>{formatMessage(messages.choose)}</option>
+                                    {groupList.map((group) => (
+                                        <option key={group.id} value={group.name}>
+                                            {group.name}
+                                        </option>
+                                    ))}
+                                </Field>
+                            </div>
+                        );
+                    } else {
+                        return (
+                            <div className="form-group">
+                                <label htmlFor={`search-query-input${suffix}`}>
+                                    {defaultPlaceholder}{' '}
+                                    <OverlayTrigger
+                                        trigger={['hover', 'focus']}
+                                        placement="right"
+                                        overlay={helpPopover}
+                                    >
+                                        <i className="fas fa-info-circle" />
+                                    </OverlayTrigger>
+                                </label>
+                                <div className={inputGroupClassName}>
+                                    <Field
+                                        name={`query${suffix}`}
+                                        component="input"
+                                        type="text"
+                                        className="form-control"
+                                        id={`search-query-input${suffix}`}
+                                        placeholder={defaultPlaceholder}
+                                        autoComplete="off"
+                                    />
+                                    {fieldName !== 'collectionNumber' && (
+                                        <div className="input-group-append">
+                                            <ArabicKeyboard
+                                                change={(value) =>
+                                                    value && change(`query${suffix}`, value)
+                                                }
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    }
+                })()}
+            </div>
+        </div>
+    );
 }
-
-SearchFormRow.propTypes = propTypes;
 
 export default injectIntl(SearchFormRow);

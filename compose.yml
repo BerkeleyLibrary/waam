@@ -6,11 +6,14 @@ services:
     restart: always
     ports:
       - 3002:3002
+    depends_on:
+      db:
+        condition: service_healthy
     secrets:
       - DATABASE_URL
 
   db:
-    image: mariadb:10
+    image: mariadb:13.1.2@sha256:396c449ce655b679f6abca2ecbcf7c2dfe1df233b3f22d83f2db17d5fcd1006c
     restart: always
     environment:
       - MYSQL_DATABASE=amms2
@@ -18,10 +21,13 @@ services:
       - MYSQL_ROOT_PASSWORD=root
       - MYSQL_USER=amms2
     volumes:
-      - db-volume:/var/lib/mysql
-      - ./data/test-data.sql:/docker-entrypoint-initdb.d/test-data.sql
-    depends_on:
-      - app
+      - db-13-volume:/var/lib/mysql
+      - ./data/test-data.sql:/docker-entrypoint-initdb.d/test-data.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
 
 networks:
   default:
@@ -32,4 +38,4 @@ secrets:
     file: secrets/DATABASE_URL
 
 volumes:
-  db-volume:
+  db-13-volume:

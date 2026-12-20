@@ -1,55 +1,33 @@
-# =============================================================================
-# Target: "base"
-FROM node:16-alpine
+FROM node:26-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS base
 
-# Upgrade system packages and install runtime dependencies.
-RUN apk --no-cache --update upgrade \
-    && apk --no-cache add \
-        ca-certificates \
-    && rm -rf /var/cache/apk/*
-
-# To overcome permission issues when installing global deps: https://github.com/nodejs/docker-node/blob/main/docs/BestPractices.md#global-npm-dependencies
-ENV NPM_CONFIG_PREFIX=/home/node/.npm-global
-
-# Setup the application user and group
-RUN addgroup -Sg 40023 waam && \
-    adduser -Su 40023 -G waam waam && \
-    install -d -o waam -g waam /usr/src/app && \
-    mkdir -p /opt/app/artifacts && \
-    chown -R waam:waam /opt/app
-
-# Subsequent commands run relative to this directory.
+RUN apk --no-cache upgrade && apk --no-cache add ca-certificates \
+    && addgroup -Sg 40023 waam && adduser -Su 40023 -G waam waam \
+    && install -d -o waam -g waam /usr/src/app /opt/app/artifacts
 WORKDIR /usr/src/app
-
-RUN chown -Rh waam:waam /home/node
-# Subsequent commands run as this non-root user.
 USER waam
 
-# Install Yarn
-RUN npm i -g corepack
+FROM base AS client
+COPY --chown=waam client/package*.json ./
+RUN npm ci --ignore-scripts
+COPY --chown=waam client/ ./
+ARG REACT_APP_GOOGLE_ANALYTICS_ACCOUNT_ID
+ARG REACT_APP_GOOGLE_MAPS_API_KEY
+RUN npm run build
 
-# Install server dependencies.
-COPY --chown=waam package.json ./
-COPY --chown=waam yarn.lock ./
-RUN yarn install
+FROM base AS server
+COPY --chown=waam package*.json ./
+RUN npm ci --omit=dev --ignore-scripts
 
-# Install client dependencies.
-COPY --chown=waam ./client/package.json ./client/
-COPY --chown=waam ./client/yarn.lock ./client/
-RUN cd /usr/src/app/client && yarn install
-
-# Build the client.
-COPY --chown=waam ./client/ ./client/
-RUN cd /usr/src/app/client && yarn run build
-
-# Copy the rest of the codebase.
-COPY --chown=waam . .
-
-# Set node as the entrypoint.
-ENTRYPOINT ["npm"]
-
-# The default command runs the server.
-CMD ["run", "server"]
-
-ENV PATH=/usr/src/app/bin:$PATH
+FROM base
+USER root
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+USER waam
+ENV NODE_ENV=production PATH=/usr/src/app/bin:$PATH
+COPY --from=server /usr/src/app/node_modules ./node_modules
+COPY --from=client /usr/src/app/build ./client/build
+COPY package.json server.js initDockerSecrets.js ./
+COPY server/ ./server/
+COPY bin/ ./bin/
 RUN ln -s /opt/app/artifacts artifacts
+ENTRYPOINT ["entrypoint"]
+CMD ["node", "server.js"]

@@ -2,9 +2,9 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { Link, Route } from 'react-router-dom';
+import { Link, Route, Routes, useParams } from 'react-router-dom';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { fetchNormalizedSubjectsIfNeeded } from '../actions/subjects';
 
@@ -182,6 +182,61 @@ const messages = defineMessages({
     },
 });
 
+function SubjectHeading({ subjects: normalizedSubjects, intl: { formatMessage } }) {
+    const { id } = useParams();
+    const selected = normalizedSubjects.find(subject => subject.id === Number(id));
+
+    return (
+        <div>
+            <Breadcrumb
+                items={[
+                    { link: '/', label: 'home' },
+                    {
+                        link: '/subject-headings',
+                        label: formatMessage(messages.title),
+                    },
+                    {
+                        link: '',
+                        label: selected?.english,
+                    },
+                ]}
+            />
+
+            <Link
+                to={'/subject-headings'}
+                className="btn btn-outline-info btn-sm"
+            >
+                <i className="fas fa-chevron-left" />{' '}
+                {formatMessage(messages.backToSubjectHeadings)}
+            </Link>
+            <div>
+                <div className="row">
+                    <div
+                        className="col-sm-6 mixed-text"
+                        dir="ltr"
+                    >
+                        <h1>{selected?.english}</h1>
+                    </div>
+                    <div
+                        className="col-sm-6 mixed-text"
+                        dir="rtl"
+                    >
+                        <h1>{selected?.arabic}</h1>
+                    </div>
+                </div>
+                <p>{formatMessage(messages.p4)}</p>
+                {!normalizedSubjects.length && <Loader />}
+                {selected && (
+                    <RenderMainSubject
+                        subject={selected}
+                        allSubjects={normalizedSubjects}
+                    />
+                )}
+            </div>
+        </div>
+    );
+}
+
 class NormalizedSubjects extends React.Component {
     componentDidMount() {
         const { dispatch } = this.props;
@@ -192,7 +247,6 @@ class NormalizedSubjects extends React.Component {
     render() {
         const {
             normalizedSubjects,
-            match,
             intl: { formatMessage },
         } = this.props;
 
@@ -201,86 +255,14 @@ class NormalizedSubjects extends React.Component {
         );
 
         return (
-            <div>
+            <Routes>
                 <Route
-                    path={`${match.url}/:id`}
-                    render={({ match: { params: { id } } }) => (
-                        <div>
-                            <Breadcrumb
-                                items={[
-                                    { link: '/', label: 'home' },
-                                    {
-                                        link: '/subject-headings',
-                                        label: formatMessage(messages.title),
-                                    },
-                                    {
-                                        link: '',
-                                        label:
-                                            !!normalizedSubjects.length &&
-                                            normalizedSubjects.find(
-                                                subject =>
-                                                    subject.id ===
-                                                    parseInt(id, 10)
-                                            ).english,
-                                    },
-                                ]}
-                            />
-
-                            <Link
-                                to={'/subject-headings'}
-                                className="btn btn-outline-info btn-sm"
-                            >
-                                <i className="fas fa-chevron-left" />{' '}
-                                {formatMessage(messages.backToSubjectHeadings)}
-                            </Link>
-                            <div>
-                                <div className="row">
-                                    <div
-                                        className="col-sm-6 mixed-text"
-                                        dir="ltr"
-                                    >
-                                        <h1>
-                                            {!!normalizedSubjects.length &&
-                                                normalizedSubjects.find(
-                                                    subject =>
-                                                        subject.id ===
-                                                        parseInt(id, 10)
-                                                ).english}
-                                        </h1>
-                                    </div>
-                                    <div
-                                        className="col-sm-6 mixed-text"
-                                        dir="rtl"
-                                    >
-                                        <h1>
-                                            {!!normalizedSubjects.length &&
-                                                normalizedSubjects.find(
-                                                    subject =>
-                                                        subject.id ===
-                                                        parseInt(id, 10)
-                                                ).arabic}
-                                        </h1>
-                                    </div>
-                                </div>
-                                <p>{formatMessage(messages.p4)}</p>
-                                {!normalizedSubjects.length && <Loader />}
-                                {!!normalizedSubjects.length && (
-                                    <RenderMainSubject
-                                        subject={normalizedSubjects.find(
-                                            subject =>
-                                                subject.id === parseInt(id, 10)
-                                        )}
-                                        allSubjects={normalizedSubjects}
-                                    />
-                                )}
-                            </div>
-                        </div>
-                    )}
+                    path=":id"
+                    element={<SubjectHeading subjects={normalizedSubjects} intl={this.props.intl} />}
                 />
                 <Route
-                    exact
-                    path={match.url}
-                    render={() => (
+                    index
+                    element={
                         <div>
                             <Breadcrumb
                                 items={[
@@ -335,11 +317,7 @@ class NormalizedSubjects extends React.Component {
                                                             ) : (
                                                                 <span>
                                                                     <Link
-                                                                        to={`${
-                                                                            match.url
-                                                                        }/${
-                                                                            subject.id
-                                                                        }`}
+                                                                        to={`/subject-headings/${subject.id}`}
                                                                     >
                                                                         {
                                                                             subject.english
@@ -387,11 +365,7 @@ class NormalizedSubjects extends React.Component {
                                                             ) : (
                                                                 <span>
                                                                     <Link
-                                                                        to={`${
-                                                                            match.url
-                                                                        }/${
-                                                                            subject.id
-                                                                        }`}
+                                                                        to={`/subject-headings/${subject.id}`}
                                                                     >
                                                                         {
                                                                             subject.english
@@ -427,18 +401,12 @@ class NormalizedSubjects extends React.Component {
                                 </div>
                             </div>
                         </div>
-                    )}
+                    }
                 />
-            </div>
+            </Routes>
         );
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-NormalizedSubjects.propTypes = propTypes;
 
 export default connect(({ subjects: { normalizedSubjects } }) => ({
     normalizedSubjects,

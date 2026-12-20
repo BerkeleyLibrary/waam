@@ -5,11 +5,10 @@ import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../intl';
 
 import Modal from 'react-bootstrap/Modal';
 
@@ -280,12 +279,6 @@ class SubjectDetail extends React.Component {
         })();
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-SubjectDetail.propTypes = propTypes;
 
 export default connect(({ subjects, auth: { user } }) => ({ subjects, user }))(
     injectIntl(SubjectDetail)

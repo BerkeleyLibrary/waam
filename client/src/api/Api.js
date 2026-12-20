@@ -1,5 +1,3 @@
-import fetch from 'isomorphic-fetch';
-
 import getFormDataFromJson from '../utils/getFormDataFromJson';
 
 export const post = (url, values, includeCredentials) => {

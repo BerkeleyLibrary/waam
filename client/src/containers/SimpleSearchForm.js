@@ -4,9 +4,10 @@ import { connect } from 'react-redux';
 
 import { Link } from 'react-router-dom';
 
-import { Field, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import withForm from '../withForm';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { Popover, OverlayTrigger } from 'react-bootstrap';
 
@@ -91,7 +92,6 @@ const Search = props => {
     const {
         handleSubmit,
         submitting,
-        onSearch,
         searchType = 'generic',
         noResults,
         seeAlso,
@@ -111,7 +111,7 @@ const Search = props => {
     );
 
     return (
-        <form onSubmit={handleSubmit(onSearch)}>
+        <form onSubmit={handleSubmit}>
             <div className="row">
                 {isAuthorSearch && (
                     <div className="col-sm-3">
@@ -187,7 +187,7 @@ const Search = props => {
                 <div className="form-group">
                     <label htmlFor="showLastUpdated">
                         <Field
-                            name="showLastUpdated"
+                            name="showLastUpdated" type="checkbox"
                             id="showLastUpdated"
                             component={renderCheckBox}
                         />{' '}
@@ -223,17 +223,9 @@ const Search = props => {
     );
 };
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Search.propTypes = propTypes;
-
 export default connect(({ auth: { user }, crossReferences: { seeAlso } }) => ({
     seeAlso,
     user,
 }))(
-    reduxForm({
-        form: 'simple_search',
-    })(injectIntl(Search))
+    withForm(injectIntl(Search))
 );

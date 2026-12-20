@@ -1,27 +1,24 @@
 import React from 'react';
 import dateFormat from 'dateformat';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router-dom';
-import { Field, reduxForm } from 'redux-form';
+import { withRouter } from '../router';
+import { Field } from 'react-final-form';
+import withForm from '../withForm';
 import { update } from '../actions/users';
 
-import { renderCheckbox } from '../components/shared/ReduxFormComponents';
+import { renderCheckbox } from '../components/shared/FormComponents';
 
 import Loader from '../components/shared/Loader';
 
 const UserForm = props => {
     const {
-        dispatch,
         handleSubmit,
         pristine,
         submitting,
         initialValues,
-        history,
     } = props;
     return (
-        <form
-            onSubmit={handleSubmit(values => dispatch(update(values, history)))}
-        >
+        <form onSubmit={handleSubmit}>
             <div>
                 <h4>Name:</h4>
                 <p>{initialValues.name}</p>
@@ -30,10 +27,10 @@ const UserForm = props => {
                 <h4>Created</h4>
                 <p>{dateFormat(initialValues.createdAt, 'mediumDate')}</p>
 
-                <Field name="admin" component={renderCheckbox} label="Admin" />
+                <Field name="admin" type="checkbox" component={renderCheckbox} label="Admin" />
                 <Field
                     name="active"
-                    component={renderCheckbox}
+                    type="checkbox" component={renderCheckbox}
                     label="Active"
                 />
 
@@ -62,8 +59,6 @@ function marStateToProps(state) {
 }
 export default withRouter(
     connect(marStateToProps)(
-        reduxForm({
-            form: 'update-user', // a unique identifier for this form
-        })(UserForm)
+        withForm(UserForm, update)
     )
 );

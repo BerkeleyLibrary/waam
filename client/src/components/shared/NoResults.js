@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 const messages = defineMessages({
     noResults: {
@@ -20,11 +20,5 @@ const NoResults = ({ intl: { formatMessage }, noSearch }) => (
         </div>
     </div>
 );
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-NoResults.propTypes = propTypes;
 
 export default injectIntl(NoResults);

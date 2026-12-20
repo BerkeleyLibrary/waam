@@ -2,9 +2,11 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { withRouter, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { withRouter } from '../router';
 
-import { Field, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import withForm from '../withForm';
 
 import { create } from '../actions/crossReferences';
 
@@ -26,7 +28,6 @@ const validate = values => {
 
 const CrossReferenceForm = props => {
     const {
-        dispatch,
         handleSubmit,
         pristine,
         submitting,
@@ -41,7 +42,7 @@ const CrossReferenceForm = props => {
             {successMessage && (
                 <div className="alert alert-info">{successMessage}</div>
             )}
-            <form onSubmit={handleSubmit(values => dispatch(create(values)))}>
+            <form onSubmit={handleSubmit}>
                 <div>
                     <div className="form-group">
                         <label htmlFor={`keyword`}>{'Enter a keyword'}</label>
@@ -128,9 +129,6 @@ export default withRouter(
         errorMsg,
         successMessage,
     }))(
-        reduxForm({
-            form: 'create-cross-reference', // a unique identifier for this form
-            validate,
-        })(CrossReferenceForm)
+        withForm(CrossReferenceForm, create, validate, true)
     )
 );

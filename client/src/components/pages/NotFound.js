@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 const messages = defineMessages({
     notFound: {
@@ -9,10 +9,6 @@ const messages = defineMessages({
     },
 });
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
 const NotFound = ({ location, intl: { formatMessage } }) => {
     return (
         <div className="alert alert-danger">
@@ -20,7 +16,5 @@ const NotFound = ({ location, intl: { formatMessage } }) => {
         </div>
     );
 };
-
-NotFound.propTypes = propTypes;
 
 export default injectIntl(NotFound);

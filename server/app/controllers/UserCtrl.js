@@ -1,7 +1,6 @@
 const Sequelize = require('sequelize');
 const { User } = require('../models/index');
 const { search } = require('../utils/db-query');
-const { userJson } = require('../utils/auth-util');
 const Op = Sequelize.Op;
 
 module.exports = {
@@ -16,7 +15,7 @@ module.exports = {
             },
         };
 
-        search(req, res, User, where, null, orderBy, userJson);
+        search(req, res, User, where, null, orderBy);
     },
 
     view: (req, res) => {

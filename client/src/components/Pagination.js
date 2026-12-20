@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { getQueryString } from '../utils/utils';
 
@@ -63,11 +63,5 @@ const Pagination = props => {
         </nav>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Pagination.propTypes = propTypes;
 
 export default injectIntl(Pagination);

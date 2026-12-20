@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 const labels = defineMessages({
     title: {
@@ -18,11 +18,5 @@ const HelpButton = ({ intl: { formatMessage } }) => {
         </Link>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-HelpButton.propTypes = propTypes;
 
 export default injectIntl(HelpButton);

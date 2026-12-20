@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Field, FieldArray, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import { FieldArray } from 'react-final-form-arrays';
+import withForm from '../../withForm';
 import { connect } from 'react-redux';
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import DiacriticsWithArabicKeyBoard from '../../components/shared/DiacriticsWithArabicKeyBoard';
 import { addAuthor } from '../../actions/authors';
@@ -10,7 +12,7 @@ import { addAuthor } from '../../actions/authors';
 import {
     renderTextField,
     renderMultiLineTextField,
-} from '../../components/shared/ReduxFormComponents';
+} from '../../components/shared/FormComponents';
 
 import { formFields, hiddenFormFields } from './authorFields';
 
@@ -85,7 +87,6 @@ const validate = values => {
 
 const Form = ({
     selectedAuthor,
-    dispatch,
     handleSubmit,
     pristine,
     submitting,
@@ -94,9 +95,7 @@ const Form = ({
 }) => {
     return (
         <div>
-            <form
-                onSubmit={handleSubmit(values => dispatch(addAuthor(values)))}
-            >
+            <form onSubmit={handleSubmit}>
                 <DiacriticsWithArabicKeyBoard />
                 {formFields.map((label, index) => {
                     const isNisbas = label.type === 'nisbas';
@@ -233,20 +232,11 @@ const Form = ({
     );
 };
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Form.propTypes = propTypes;
-
 export default injectIntl(
     connect(({ authors: { selectedAuthor } }) => ({
         initialValues: selectedAuthor || { nisbas: [{}] },
         selectedAuthor,
     }))(
-        reduxForm({
-            form: 'add_update_author_form',
-            validate,
-        })(Form)
+        withForm(Form, addAuthor, validate)
     )
 );

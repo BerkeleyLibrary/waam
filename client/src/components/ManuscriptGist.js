@@ -1,8 +1,9 @@
 import React from 'react';
 
-import { Link, withRouter } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { withRouter } from '../router';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import MultiLangRow from './MultiLangRow';
 
@@ -154,11 +155,5 @@ const ManuscriptGist = ({ manuscript, location, intl: { formatMessage } }) => {
         </CustomPaper>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-ManuscriptGist.propTypes = propTypes;
 
 export default withRouter(injectIntl(ManuscriptGist));

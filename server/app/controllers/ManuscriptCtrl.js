@@ -21,6 +21,17 @@ const searchValue = (...values) =>
         .map(removeArabicDiacritics)
         .join('\n');
 
+function manuscriptIncludes(user, groupWhere = []) {
+    const filterGroup = groupWhere.length > 0;
+    const visible = user?.admin ? undefined : { hidden: null };
+    if (visible) groupWhere.push(visible);
+    return [
+        { model: Author, include: [Nisba], where: visible, required: false },
+        { model: Group, where: groupWhere, required: filterGroup },
+        { model: Subject },
+    ];
+}
+
 module.exports = {
     index: (req, res) => {
         const {
@@ -35,7 +46,7 @@ module.exports = {
 
         // TODO: improve this.
         // If admin, show hidden records.
-        if (admin !== 'true') {
+        if (admin !== 'true' || !req.user?.admin) {
             queries.push({
                 query: 'y',
                 fieldName: 'hidden',
@@ -175,39 +186,17 @@ module.exports = {
             }
         });
 
-        const include = [
-            {
-                model: Author,
-                include: [Nisba],
-            },
-            {
-                model: Group,
-                where: groupWhere.length ? groupWhere : null,
-            },
-            {
-                model: Subject,
-            },
-        ];
+        const include = manuscriptIncludes(req.user, groupWhere);
 
         const orderBy =
             showLastUpdated === 'true' ? [['updatedAt', 'DESC']] : [];
         search(req, res, Manuscript, where, include, orderBy);
     },
     view: (req, res) => {
-        const include = [
-            {
-                model: Author,
-                include: [Nisba],
-            },
-            {
-                model: Group,
-            },
-            {
-                model: Subject,
-            },
-        ];
-
-        Manuscript.findOne({ where: { id: req.params.id }, include })
+        const include = manuscriptIncludes(req.user);
+        const where = { id: req.params.id };
+        if (!req.user?.admin) where.hidden = null;
+        Manuscript.findOne({ where, include })
             .then(item => {
                 res.json(item);
             })

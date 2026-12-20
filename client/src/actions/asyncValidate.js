@@ -1,13 +1,7 @@
 import { get } from '../api/Api';
 
-const asyncValidate = (values /*, dispatch */) => {
-    return get('/api/user-exists', {
-        email: values.email,
-    }).then(json => {
-        if (json.status) {
-            return { email: 'email.already.exists' };
-        }
-    });
-};
-
-export default asyncValidate;
+export default async function asyncValidate(email) {
+    if (!email) return;
+    const { status } = await get('/api/user-exists', { email });
+    if (status) return 'email.already.exists';
+}

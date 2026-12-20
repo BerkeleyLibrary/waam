@@ -5,11 +5,10 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../../intl';
 
 import {
     cleanUpSingleManuscript,
@@ -87,18 +86,12 @@ class EditRecord extends React.Component {
                     </div>
                 )}
                 {!newRecord && (
-                    <Form enableReinitialize={true} hiddenFields="true" />
+                    <Form hiddenFields="true" />
                 )}
             </div>
         );
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-EditRecord.propTypes = propTypes;
 
 export default connect(({ manuscripts, auth: { user } }) => ({
     manuscripts,

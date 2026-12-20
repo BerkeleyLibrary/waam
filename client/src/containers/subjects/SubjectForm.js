@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Field, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import withForm from '../../withForm';
 import { connect } from 'react-redux';
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import { addSubject } from '../../actions/subjects';
 import DiacriticsWithArabicKeyBoard from '../../components/shared/DiacriticsWithArabicKeyBoard';
@@ -10,7 +11,7 @@ import DiacriticsWithArabicKeyBoard from '../../components/shared/DiacriticsWith
 import {
     renderTextField,
     renderMultiLineTextField,
-} from '../../components/shared/ReduxFormComponents';
+} from '../../components/shared/FormComponents';
 
 import { formFields, hiddenFormFields } from './subjectFields';
 
@@ -39,7 +40,6 @@ const validate = values => {
 
 const Form = ({
     selectedSubject,
-    dispatch,
     handleSubmit,
     pristine,
     submitting,
@@ -48,7 +48,7 @@ const Form = ({
 }) => {
     return (
         <form
-            onSubmit={handleSubmit(values => dispatch(addSubject(values)))}
+            onSubmit={handleSubmit}
             dir="ltr"
         >
             <DiacriticsWithArabicKeyBoard />
@@ -167,20 +167,11 @@ const Form = ({
     );
 };
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Form.propTypes = propTypes;
-
 export default injectIntl(
     connect(({ subjects: { selectedSubject } }) => ({
         initialValues: selectedSubject,
         selectedSubject,
     }))(
-        reduxForm({
-            form: 'add_update_subject_form',
-            validate,
-        })(Form)
+        withForm(Form, addSubject, validate)
     )
 );

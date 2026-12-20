@@ -5,11 +5,10 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../../intl';
 
 import { cleanUpSubjects } from '../../actions/subjects';
 
@@ -74,17 +73,11 @@ class AddSubject extends React.Component {
                         />
                     </div>
                 )}
-                {!newRecord && <Form enableReinitialize={true} />}
+                {!newRecord && <Form />}
             </div>
         );
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-AddSubject.propTypes = propTypes;
 
 export default connect(({ subjects, auth: { user } }) => ({ subjects, user }))(
     injectIntl(AddSubject)

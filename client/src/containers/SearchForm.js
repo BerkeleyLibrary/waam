@@ -1,9 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
-import { reduxForm } from 'redux-form';
-import { Field } from 'redux-form';
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { Field } from 'react-final-form';
+import withForm from '../withForm';
+import { injectIntl, defineMessages } from '../intl';
 import SeeAlso from '../components/shared/SeeAlso';
 import NoResults from '../components/shared/NoResults';
 import { clearCrossReferences } from '../actions/crossReferences';
@@ -54,7 +54,6 @@ class Search extends React.Component {
         const {
             handleSubmit,
             submitting,
-            onSearch,
             seeAlso,
             query,
             noResults,
@@ -69,11 +68,10 @@ class Search extends React.Component {
         const pageUrl = '/titles';
 
         return (
-            <form onSubmit={handleSubmit(onSearch)}>
+            <form onSubmit={handleSubmit}>
                 <SearchFormRow
                     groupList={groupList}
                     change={change}
-                    fieldName={query.fieldName}
                 />
 
                 {advancedSearch && (
@@ -82,13 +80,11 @@ class Search extends React.Component {
                             suffix="_1"
                             groupList={groupList}
                             change={change}
-                            fieldName={query.fieldName_1}
                         />
                         <SearchFormRow
                             suffix="_2"
                             groupList={groupList}
                             change={change}
-                            fieldName={query.fieldName_2}
                         />
                     </div>
                 )}
@@ -97,7 +93,7 @@ class Search extends React.Component {
                     <div className="form-group">
                         <label htmlFor="showLastUpdated">
                             <Field
-                                name="showLastUpdated"
+                                name="showLastUpdated" type="checkbox"
                                 id="showLastUpdated"
                                 component={this.renderCheckBox}
                             />{' '}
@@ -148,12 +144,6 @@ class Search extends React.Component {
     }
 }
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Search.propTypes = propTypes;
-
 export default connect(
     ({
         auth: { user },
@@ -168,7 +158,5 @@ export default connect(
         user,
     })
 )(
-    reduxForm({
-        form: 'search',
-    })(injectIntl(Search))
+    withForm(injectIntl(Search))
 );

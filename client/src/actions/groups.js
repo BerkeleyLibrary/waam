@@ -17,7 +17,7 @@ export function fetchGroups() {
     return (dispatch, getState) => {
         dispatch(requestGroups());
         const admin = !!(getState().auth.user && getState().auth.user.admin);
-        return get('/api/groups', { admin, npp: 100 })
+        return get('/api/groups', { admin, npp: 100 }, true)
             .then(json => {
                 if (json.error) {
                     return dispatch(genericError(json.error));
@@ -79,7 +79,7 @@ function fetchSingleGroup(id, groups) {
     } else {
         return dispatch => {
             dispatch(requestSingleGroup());
-            return get(`/api/groups/view/${id}`)
+            return get(`/api/groups/view/${id}`, null, true)
                 .then(json => {
                     if (json.error) {
                         return dispatch(genericError(json.error));

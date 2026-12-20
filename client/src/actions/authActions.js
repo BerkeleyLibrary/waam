@@ -63,12 +63,11 @@ function loggingOut() {
     };
 }
 
-export function logoutAction(history) {
+export function logoutAction() {
     return dispatch => {
         dispatch(loggingOut());
         return get('/api/logout', null, true).then(json => {
             dispatch(loggedOut());
-            history.push('/');
         });
     };
 }

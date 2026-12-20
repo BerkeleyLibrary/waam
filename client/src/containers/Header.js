@@ -1,22 +1,16 @@
 import React from 'react';
 
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 import { connect } from 'react-redux';
 
 import { Navbar, Nav, NavDropdown, Alert } from 'react-bootstrap';
 
-import { LinkContainer } from 'react-router-bootstrap';
-
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { isUCB } from '../config/config';
 
 import { changeLocale } from '../actions/locale';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
 
 const messages = defineMessages({
     appName: {
@@ -113,139 +107,92 @@ const messages = defineMessages({
     },
 });
 
-const HeaderMenu = ({
-    user,
-    locale,
-    onLocaleChange,
-    intl: { formatMessage },
-}) => {
+const HeaderMenu = ({ user, locale, onLocaleChange, intl: { formatMessage } }) => {
     return (
         <div>
             <Navbar expand="md">
                 <Navbar.Brand>
                     <Link to="/home">
-                        <img
-                            src="/img/logo.gif"
-                            alt={formatMessage(messages.appName)}
-                        />
+                        <img src="/img/logo.gif" alt={formatMessage(messages.appName)} />
                     </Link>
                 </Navbar.Brand>
                 <Navbar.Toggle />
                 <Navbar.Collapse className="justify-content-end">
                     <Nav>
-                        <LinkContainer to="/home">
-                            <Nav.Link>{formatMessage(messages.home)}</Nav.Link>
-                        </LinkContainer>
-                        <LinkContainer to="/subject-headings">
-                            <Nav.Link>
-                                {formatMessage(messages.headings)}
-                            </Nav.Link>
-                        </LinkContainer>
-                        <NavDropdown
-                            title={formatMessage(messages.about)}
-                            id="about-nav-dropdown"
-                        >
-                            <LinkContainer to="/about/index">
-                                <NavDropdown.Item>
-                                    {formatMessage(messages.about)}
-                                </NavDropdown.Item>
-                            </LinkContainer>
-                            <LinkContainer to="/about/collections">
-                                <NavDropdown.Item>
-                                    {formatMessage(messages.collections)}
-                                </NavDropdown.Item>
-                            </LinkContainer>
-                            <LinkContainer to="/about/history">
-                                <NavDropdown.Item>
-                                    {formatMessage(messages.history)}
-                                </NavDropdown.Item>
-                            </LinkContainer>
+                        <Nav.Link as={NavLink} to="/home">
+                            {formatMessage(messages.home)}
+                        </Nav.Link>
+                        <Nav.Link as={NavLink} to="/subject-headings">
+                            {formatMessage(messages.headings)}
+                        </Nav.Link>
+                        <NavDropdown title={formatMessage(messages.about)} id="about-nav-dropdown">
+                            <NavDropdown.Item as={NavLink} to="/about/index">
+                                {formatMessage(messages.about)}
+                            </NavDropdown.Item>
+                            <NavDropdown.Item as={NavLink} to="/about/collections">
+                                {formatMessage(messages.collections)}
+                            </NavDropdown.Item>
+                            <NavDropdown.Item as={NavLink} to="/about/history">
+                                {formatMessage(messages.history)}
+                            </NavDropdown.Item>
                         </NavDropdown>
                         <NavDropdown
                             title={formatMessage(messages.search)}
                             id="search-nav-dropdown"
                         >
-                            <LinkContainer to="/titles">
-                                <NavDropdown.Item>
-                                    {formatMessage(messages.searchTitles)}
-                                </NavDropdown.Item>
-                            </LinkContainer>
-                            <LinkContainer to="/authors">
-                                <NavDropdown.Item>
-                                    {formatMessage(messages.searchAuthors)}
-                                </NavDropdown.Item>
-                            </LinkContainer>
-                            <LinkContainer to="/subjects">
-                                <NavDropdown.Item>
-                                    {formatMessage(messages.searchSubjects)}
-                                </NavDropdown.Item>
-                            </LinkContainer>
-                            <LinkContainer to="/nisbas">
-                                <NavDropdown.Item>
-                                    {formatMessage(messages.searchNisbas)}
-                                </NavDropdown.Item>
-                            </LinkContainer>
+                            <NavDropdown.Item as={NavLink} to="/titles">
+                                {formatMessage(messages.searchTitles)}
+                            </NavDropdown.Item>
+                            <NavDropdown.Item as={NavLink} to="/authors">
+                                {formatMessage(messages.searchAuthors)}
+                            </NavDropdown.Item>
+                            <NavDropdown.Item as={NavLink} to="/subjects">
+                                {formatMessage(messages.searchSubjects)}
+                            </NavDropdown.Item>
+                            <NavDropdown.Item as={NavLink} to="/nisbas">
+                                {formatMessage(messages.searchNisbas)}
+                            </NavDropdown.Item>
                         </NavDropdown>
                         {user && (
                             <NavDropdown
                                 title={formatMessage(messages.dashboard)}
                                 id="my-dashboard-nav-dropdown"
                             >
-                                <LinkContainer to="/dashboard/index">
-                                    <NavDropdown.Item>
-                                        {formatMessage(messages.accountInfo)}
+                                <NavDropdown.Item as={NavLink} to="/dashboard/index">
+                                    {formatMessage(messages.accountInfo)}
+                                </NavDropdown.Item>
+                                {user.admin && (
+                                    <NavDropdown.Item as={NavLink} to="/dashboard/x-references">
+                                        {formatMessage(messages.xref)}
                                     </NavDropdown.Item>
-                                </LinkContainer>
-                                {user.admin && (
-                                    <LinkContainer to="/dashboard/x-references">
-                                        <NavDropdown.Item>
-                                            {formatMessage(messages.xref)}
-                                        </NavDropdown.Item>
-                                    </LinkContainer>
                                 )}
                                 {user.admin && (
-                                    <LinkContainer to="/dashboard/users">
-                                        <NavDropdown.Item>
-                                            {formatMessage(messages.users)}
-                                        </NavDropdown.Item>
-                                    </LinkContainer>
-                                )}
-                                {user.admin && (
-                                    <LinkContainer to="/dashboard/logins">
-                                        <NavDropdown.Item>
-                                            {formatMessage(
-                                                messages.loginActivities
-                                            )}
-                                        </NavDropdown.Item>
-                                    </LinkContainer>
-                                )}
-                                <LinkContainer to="/logout">
-                                    <NavDropdown.Item>
-                                        {formatMessage(messages.logout)}
+                                    <NavDropdown.Item as={NavLink} to="/dashboard/users">
+                                        {formatMessage(messages.users)}
                                     </NavDropdown.Item>
-                                </LinkContainer>
+                                )}
+                                {user.admin && (
+                                    <NavDropdown.Item as={NavLink} to="/dashboard/logins">
+                                        {formatMessage(messages.loginActivities)}
+                                    </NavDropdown.Item>
+                                )}
+                                <NavDropdown.Item as={NavLink} to="/logout">
+                                    {formatMessage(messages.logout)}
+                                </NavDropdown.Item>
                             </NavDropdown>
                         )}
-                        {!user &&
-                            !isUCB && (
-                                <LinkContainer to="/login">
-                                    <Nav.Link>
-                                        {formatMessage(messages.login)}
-                                    </Nav.Link>
-                                </LinkContainer>
-                            )}
-                        {!user &&
-                            !isUCB && (
-                                <LinkContainer to="/sign-up">
-                                    <Nav.Link>
-                                        {formatMessage(messages.signUp)}
-                                    </Nav.Link>
-                                </LinkContainer>
-                            )}
+                        {!user && !isUCB && (
+                            <Nav.Link as={NavLink} to="/login">
+                                {formatMessage(messages.login)}
+                            </Nav.Link>
+                        )}
+                        {!user && !isUCB && (
+                            <Nav.Link as={NavLink} to="/sign-up">
+                                {formatMessage(messages.signUp)}
+                            </Nav.Link>
+                        )}
                         <Nav.Link
-                            onClick={() =>
-                                onLocaleChange(locale === 'ar' ? 'en' : 'ar')
-                            }
+                            onClick={() => onLocaleChange(locale === 'ar' ? 'en' : 'ar')}
                             className="language"
                         >
                             {locale === 'ar'
@@ -257,39 +204,35 @@ const HeaderMenu = ({
             </Navbar>
             {user &&
                 user.admin &&
-                (isUCB &&
-                    document.location.pathname.search(/\/edit|\/add/g) >
-                        -1) && (
-                    <Alert bsStyle="warning">
-                        <strong>Hey, {user.name}</strong>! please avoid making
-                        edits on this domain. click{' '}
-                        <a href="http://stage.westafricanmanuscripts.org/home">
-                            here instead.
-                        </a>
+                isUCB &&
+                document.location.pathname.search(/\/edit|\/add/g) > -1 && (
+                    <Alert variant="warning">
+                        <strong>Hey, {user.name}</strong>! please avoid making edits on this domain.
+                        click{' '}
+                        <a href="http://stage.westafricanmanuscripts.org/home">here instead.</a>
                     </Alert>
                 )}
         </div>
     );
 };
 
-HeaderMenu.propTypes = propTypes;
-
 function mapStateToProps(state) {
-    const { auth: { user }, locale } = state;
+    const {
+        auth: { user },
+        locale,
+    } = state;
     return {
         user,
         locale,
     };
 }
 
-const mapDispatchToProps = dispatch => {
+const mapDispatchToProps = (dispatch) => {
     return {
-        onLocaleChange: locale => {
+        onLocaleChange: (locale) => {
             dispatch(changeLocale(locale));
         },
     };
 };
 
-export default connect(mapStateToProps, mapDispatchToProps, null, {
-    pure: false,
-})(injectIntl(HeaderMenu));
+export default connect(mapStateToProps, mapDispatchToProps)(injectIntl(HeaderMenu));

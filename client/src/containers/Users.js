@@ -2,7 +2,8 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { Route } from 'react-router-dom';
+import { Route, Routes } from 'react-router-dom';
+import { Routed } from '../router';
 
 import UserDetail from './UserDetail';
 
@@ -38,7 +39,6 @@ class Users extends React.Component {
                 genericError,
                 response: { results, pagination },
             },
-            match,
             location,
         } = this.props;
 
@@ -48,56 +48,57 @@ class Users extends React.Component {
 
         return (
             <div className="users">
-                <Route path={`${match.url}/:id`} component={UserDetail} />
-                <Route
-                    exact
-                    path={match.url}
-                    render={() => (
-                        <div>
-                            <Breadcrumb
-                                items={[
-                                    { link: '/', label: 'home' },
-                                    {
-                                        link: '/dashboard/index',
-                                        label: 'dashboard',
-                                    },
-                                    { link: '', label: pageTitle },
-                                ]}
-                            />
-                            <h1>{pageTitle}</h1>
-                            {(() => {
-                                if (isFetching) {
-                                    return <Loader />;
-                                } else if (genericError) {
-                                    return (
-                                        <div className="alert alert-danger">
-                                            {genericError}
-                                        </div>
-                                    );
-                                } else if (results.length) {
-                                    return (
-                                        <div>
-                                            <UserList list={results} />
-                                            <Pagination
-                                                pagination={pagination}
-                                                query={query}
-                                                pathname="/dashboard/users"
-                                            />
-                                        </div>
-                                    );
-                                } else {
-                                    return (
-                                        <div className="card">
-                                            <div className="card-body">
-                                                Sorry, no results found.
+                <Routes>
+                    <Route path=":id" element={<Routed component={UserDetail} />} />
+                    <Route
+                        index
+                        element={
+                            <div>
+                                <Breadcrumb
+                                    items={[
+                                        { link: '/', label: 'home' },
+                                        {
+                                            link: '/dashboard/index',
+                                            label: 'dashboard',
+                                        },
+                                        { link: '', label: pageTitle },
+                                    ]}
+                                />
+                                <h1>{pageTitle}</h1>
+                                {(() => {
+                                    if (isFetching) {
+                                        return <Loader />;
+                                    } else if (genericError) {
+                                        return (
+                                            <div className="alert alert-danger">
+                                                {genericError}
                                             </div>
-                                        </div>
-                                    );
-                                }
-                            })()}
-                        </div>
-                    )}
-                />
+                                        );
+                                    } else if (results.length) {
+                                        return (
+                                            <div>
+                                                <UserList list={results} />
+                                                <Pagination
+                                                    pagination={pagination}
+                                                    query={query}
+                                                    pathname="/dashboard/users"
+                                                />
+                                            </div>
+                                        );
+                                    } else {
+                                        return (
+                                            <div className="card">
+                                                <div className="card-body">
+                                                    Sorry, no results found.
+                                                </div>
+                                            </div>
+                                        );
+                                    }
+                                })()}
+                            </div>
+                        }
+                    />
+                </Routes>
             </div>
         );
     }

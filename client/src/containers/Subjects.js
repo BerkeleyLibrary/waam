@@ -2,9 +2,10 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { Link, Route, Switch } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
+import { Routed } from '../router';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { fetchSubjectsIfNeeded } from '../actions/subjects';
 
@@ -69,7 +70,6 @@ class Subjects extends React.Component {
         const {
             subjects: { isFetching, response: { results, pagination } },
             user,
-            match,
             location,
             history,
             intl: { formatMessage },
@@ -83,20 +83,13 @@ class Subjects extends React.Component {
 
         return (
             <div className="subjects">
-                <Switch>
-                    <Route path={`${match.url}/add`} component={AddSubject} />
+                <Routes>
+                    <Route path="add" element={<Routed component={AddSubject} />} />
+                    <Route path="edit/:id" element={<Routed component={EditSubject} />} />
+                    <Route path=":id" element={<Routed component={SubjectDetail} />} />
                     <Route
-                        path={`${match.url}/edit/:id`}
-                        component={EditSubject}
-                    />
-                    <Route
-                        path={`${match.url}/:id`}
-                        component={SubjectDetail}
-                    />
-                    <Route
-                        exact
-                        path={match.url}
-                        render={() => (
+                        index
+                        element={
                             <div>
                                 <Breadcrumb
                                     items={[
@@ -113,7 +106,7 @@ class Subjects extends React.Component {
                                         <div className="text-right">
                                             {user && (
                                                 <Link
-                                                    to={`${match.url}/add`}
+                                                    to="add"
                                                     className="btn btn-outline-info btn-sm"
                                                 >
                                                     <i className="fas fa-plus" />{' '}
@@ -140,7 +133,6 @@ class Subjects extends React.Component {
                                             '/subjects'
                                         )
                                     }
-                                    enableReinitialize={true}
                                     initialValues={query}
                                     noResults={!results.length && !isFetching}
                                     pathname="/subjects"
@@ -178,9 +170,9 @@ class Subjects extends React.Component {
                                     }
                                 })()}
                             </div>
-                        )}
+                        }
                     />
-                </Switch>
+                </Routes>
             </div>
         );
     }
@@ -194,11 +186,5 @@ function mapStateToProps(state) {
         user,
     };
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Subjects.propTypes = propTypes;
 
 export default connect(mapStateToProps)(injectIntl(Subjects));

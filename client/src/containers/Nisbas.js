@@ -2,9 +2,10 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { Link, Route, Switch } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
+import { Routed } from '../router';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { fetchNisbasIfNeeded } from '../actions/nisbas';
 
@@ -65,7 +66,6 @@ class Nisbas extends React.Component {
         const {
             nisbas: { isFetching, response: { results, pagination } },
             user,
-            match,
             location,
             history,
             intl: { formatMessage },
@@ -79,17 +79,13 @@ class Nisbas extends React.Component {
 
         return (
             <div className="nisbas">
-                <Switch>
-                    <Route path={`${match.url}/add`} component={AddNisba} />
+                <Routes>
+                    <Route path="add" element={<Routed component={AddNisba} />} />
+                    <Route path="edit/:id" element={<Routed component={EditNisba} />} />
+                    <Route path=":id" element={<Routed component={NisbaDetail} />} />
                     <Route
-                        path={`${match.url}/edit/:id`}
-                        component={EditNisba}
-                    />
-                    <Route path={`${match.url}/:id`} component={NisbaDetail} />
-                    <Route
-                        exact
-                        path={match.url}
-                        render={() => (
+                        index
+                        element={
                             <div>
                                 <Breadcrumb
                                     items={[
@@ -106,7 +102,7 @@ class Nisbas extends React.Component {
                                         <div className="text-right">
                                             {user && (
                                                 <Link
-                                                    to={`${match.url}/add`}
+                                                    to="add"
                                                     className="btn btn-outline-info btn-sm"
                                                 >
                                                     <i className="fas fa-plus" />{' '}
@@ -129,7 +125,6 @@ class Nisbas extends React.Component {
                                     onSearch={values =>
                                         submitSearch(values, history, '/nisbas')
                                     }
-                                    enableReinitialize={true}
                                     initialValues={query}
                                     noResults={!results.length && !isFetching}
                                     pathname="/nisbas"
@@ -167,9 +162,9 @@ class Nisbas extends React.Component {
                                     }
                                 })()}
                             </div>
-                        )}
+                        }
                     />
-                </Switch>
+                </Routes>
             </div>
         );
     }
@@ -183,11 +178,5 @@ function mapStateToProps(state) {
         user,
     };
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Nisbas.propTypes = propTypes;
 
 export default connect(mapStateToProps)(injectIntl(Nisbas));

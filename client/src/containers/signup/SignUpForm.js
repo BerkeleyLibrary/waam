@@ -2,23 +2,20 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { Field, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import withForm from '../../withForm';
 
 import zxcvbn from 'zxcvbn';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import asyncValidate from '../../actions/asyncValidate';
 
 import { signUpAction } from '../../actions/authActions';
 
-import { renderTextField } from '../../components/shared/ReduxFormComponents';
+import { renderTextField } from '../../components/shared/FormComponents';
 
 import Loader from '../../components/shared/Loader';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
 
 const messages = defineMessages({
     signup: {
@@ -95,7 +92,6 @@ const validate = values => {
 
 const SignUpForm = props => {
     const {
-        dispatch,
         handleSubmit,
         pristine,
         reset,
@@ -104,7 +100,7 @@ const SignUpForm = props => {
         auth: { error, signedUp },
     } = props;
     return (
-        <form onSubmit={handleSubmit(values => dispatch(signUpAction(values)))}>
+        <form onSubmit={handleSubmit}>
             {error && <div className="alert alert-danger">{error}</div>}
             {signedUp && (
                 <div className="alert alert-success">
@@ -125,6 +121,7 @@ const SignUpForm = props => {
                     <div>
                         <Field
                             name="email"
+                            validate={asyncValidate}
                             component={renderTextField}
                             label={formatMessage(messages.emailLabel)}
                             placeholder={formatMessage(messages.emailHint)}
@@ -172,8 +169,6 @@ const SignUpForm = props => {
     );
 };
 
-SignUpForm.propTypes = propTypes;
-
 function marStateToProps(state) {
     const { auth } = state;
 
@@ -183,11 +178,6 @@ function marStateToProps(state) {
 }
 export default connect(marStateToProps)(
     injectIntl(
-        reduxForm({
-            form: 'signup', // a unique identifier for this form
-            validate,
-            asyncValidate,
-            asyncBlurFields: ['email'],
-        })(SignUpForm)
+        withForm(SignUpForm, signUpAction, validate)
     )
 );

@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { Link, Route } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
+import { Routed } from '../router';
 
 import { connect } from 'react-redux';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import Modal from 'react-bootstrap/Modal';
 import Button from 'react-bootstrap/Button';
@@ -89,7 +90,6 @@ class CrossReferences extends React.Component {
         const {
             crossReferences: { isFetching, response: { results, pagination } },
             location,
-            match,
             history,
             intl: { formatMessage },
         } = this.props;
@@ -102,152 +102,149 @@ class CrossReferences extends React.Component {
 
         return (
             <div className="cross-references">
-                <Route
-                    path={`${match.url}/new`}
-                    component={CreateCrossReference}
-                />
-                <Route
-                    exact
-                    path={match.url}
-                    render={() => (
-                        <div>
-                            <Breadcrumb
-                                items={[
-                                    { link: '/', label: 'home' },
-                                    {
-                                        link: '/dashboard/index',
-                                        label: 'dashboard',
-                                    },
-                                    { link: '', label: pageTitle },
-                                ]}
-                            />
+                <Routes>
+                    <Route path="new" element={<Routed component={CreateCrossReference} />} />
+                    <Route
+                        index
+                        element={
+                            <div>
+                                <Breadcrumb
+                                    items={[
+                                        { link: '/', label: 'home' },
+                                        {
+                                            link: '/dashboard/index',
+                                            label: 'dashboard',
+                                        },
+                                        { link: '', label: pageTitle },
+                                    ]}
+                                />
 
-                            <h1>{pageTitle}</h1>
+                                <h1>{pageTitle}</h1>
 
-                            <div className="text-right">
-                                <Link
-                                    className="btn btn-outline-info btn-sm"
-                                    to={'/dashboard/x-references/new'}
-                                >
-                                    <i className="fas fa-plus" />{' '}
-                                    {formatMessage(messages.addNew)}
-                                </Link>
-                            </div>
+                                <div className="text-right">
+                                    <Link
+                                        className="btn btn-outline-info btn-sm"
+                                        to={'/dashboard/x-references/new'}
+                                    >
+                                        <i className="fas fa-plus" />{' '}
+                                        {formatMessage(messages.addNew)}
+                                    </Link>
+                                </div>
 
-                            <SimpleSearchForm
-                                onSearch={values =>
-                                    submitSearch(
-                                        values,
-                                        history,
-                                        '/dashboard/x-references'
-                                    )
-                                }
-                                enableReinitialize={true}
-                                initialValues={query}
-                                noResults={!results.length && !isFetching}
-                                pathname={match.url}
-                            />
+                                <SimpleSearchForm
+                                    onSearch={values =>
+                                        submitSearch(
+                                            values,
+                                            history,
+                                            '/dashboard/x-references'
+                                        )
+                                    }
+                                    initialValues={query}
+                                    noResults={!results.length && !isFetching}
+                                    pathname="/dashboard/x-references"
+                                />
 
-                            {(() => {
-                                if (isFetching) {
-                                    return <Loader />;
-                                } else if (results.length) {
-                                    return (
-                                        <div>
-                                            <ResultCountInfo
-                                                pagination={pagination}
-                                                currentResultCount={
-                                                    results.length
-                                                }
-                                            />
-                                            <Pagination
-                                                pagination={pagination}
-                                                query={query}
-                                                pathname="/dashboard/x-references"
-                                            />
-                                            {results.map(ref => {
-                                                return (
-                                                    <CustomPaper
-                                                        key={
-                                                            ref.keyword +
-                                                            ref.type
-                                                        }
-                                                    >
-                                                        <Row
-                                                            label={'Keyword'}
-                                                            data={ref.keyword}
-                                                        />
-                                                        <Row
-                                                            label={'X-ref'}
-                                                            data={ref.target}
-                                                        />
-                                                        <Row
-                                                            label={'X-ref type'}
-                                                            data={ref.type.replace(
-                                                                '-',
-                                                                ' '
-                                                            )}
-                                                        />
+                                {(() => {
+                                    if (isFetching) {
+                                        return <Loader />;
+                                    } else if (results.length) {
+                                        return (
+                                            <div>
+                                                <ResultCountInfo
+                                                    pagination={pagination}
+                                                    currentResultCount={
+                                                        results.length
+                                                    }
+                                                />
+                                                <Pagination
+                                                    pagination={pagination}
+                                                    query={query}
+                                                    pathname="/dashboard/x-references"
+                                                />
+                                                {results.map(ref => {
+                                                    return (
+                                                        <CustomPaper
+                                                            key={
+                                                                ref.keyword +
+                                                                ref.type
+                                                            }
+                                                        >
+                                                            <Row
+                                                                label={'Keyword'}
+                                                                data={ref.keyword}
+                                                            />
+                                                            <Row
+                                                                label={'X-ref'}
+                                                                data={ref.target}
+                                                            />
+                                                            <Row
+                                                                label={'X-ref type'}
+                                                                data={ref.type.replace(
+                                                                    '-',
+                                                                    ' '
+                                                                )}
+                                                            />
+                                                            <Button
+                                                                variant="outline-danger"
+                                                                onClick={() =>
+                                                                    this.handleOpen(
+                                                                        ref
+                                                                    )
+                                                                }
+                                                            >
+                                                                Delete
+                                                            </Button>
+                                                        </CustomPaper>
+                                                    );
+                                                })}
+
+                                                <Pagination
+                                                    pagination={pagination}
+                                                    query={query}
+                                                    pathname="/dashboard/x-references"
+                                                />
+
+                                                <Modal
+                                                    show={this.state.open}
+                                                    onHide={this.handleClose}
+                                                >
+                                                    <Modal.Header closeButton>
+                                                        <Modal.Title>
+                                                            Are you sure?
+                                                        </Modal.Title>
+                                                    </Modal.Header>
+                                                    <Modal.Body>
+                                                        Click 'Delete' to delete
+                                                        this x-reference
+                                                    </Modal.Body>
+                                                    <Modal.Footer>
+                                                        <Button
+                                                            onClick={
+                                                                this.handleClose
+                                                            }
+                                                            variant="outline-secondary"
+                                                        >
+                                                            Cancel
+                                                        </Button>{' '}
                                                         <Button
                                                             variant="outline-danger"
-                                                            onClick={() =>
-                                                                this.handleOpen(
-                                                                    ref
-                                                                )
+                                                            onClick={
+                                                                this
+                                                                    .deleteCrossReference_
                                                             }
                                                         >
                                                             Delete
                                                         </Button>
-                                                    </CustomPaper>
-                                                );
-                                            })}
-
-                                            <Pagination
-                                                pagination={pagination}
-                                                query={query}
-                                                pathname="/dashboard/x-references"
-                                            />
-
-                                            <Modal
-                                                show={this.state.open}
-                                                onHide={this.handleClose}
-                                            >
-                                                <Modal.Header closeButton>
-                                                    <Modal.Title>
-                                                        Are you sure?
-                                                    </Modal.Title>
-                                                </Modal.Header>
-                                                <Modal.Body>
-                                                    Click 'Delete' to delete
-                                                    this x-reference
-                                                </Modal.Body>
-                                                <Modal.Footer>
-                                                    <Button
-                                                        onClick={
-                                                            this.handleClose
-                                                        }
-                                                        variant="outline-secondary"
-                                                    >
-                                                        Cancel
-                                                    </Button>{' '}
-                                                    <Button
-                                                        variant="outline-danger"
-                                                        onClick={
-                                                            this
-                                                                .deleteCrossReference_
-                                                        }
-                                                    >
-                                                        Delete
-                                                    </Button>
-                                                </Modal.Footer>
-                                            </Modal>
-                                        </div>
-                                    );
-                                }
-                            })()}
-                        </div>
-                    )}
-                />
+                                                    </Modal.Footer>
+                                                </Modal>
+                                            </div>
+                                        );
+                                    }
+                                })()}
+                            </div>
+                        }
+                    />
+                </Routes>
             </div>
         );
     }
@@ -260,11 +257,5 @@ function mapStateToProps(state) {
         crossReferences,
     };
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-CrossReferences.propTypes = propTypes;
 
 export default connect(mapStateToProps)(injectIntl(CrossReferences));

@@ -1,22 +1,20 @@
 import React from 'react';
 
-import { withRouter, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { withRouter } from '../router';
 
-import { Field, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import withForm from '../withForm';
 
 import zxcvbn from 'zxcvbn';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { update } from '../actions/authActions';
 
-import { renderTextField } from '../components/shared/ReduxFormComponents';
+import { renderTextField } from '../components/shared/FormComponents';
 
 import Loader from '../components/shared/Loader';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
 
 const messages = defineMessages({
     nameHint: {
@@ -59,7 +57,7 @@ const messages = defineMessages({
 
 const validate = values => {
     const errors = {};
-    const requiredFields = ['fullName'];
+    const requiredFields = ['name'];
     requiredFields.forEach(field => {
         if (!values[field]) {
             errors[field] = 'required';
@@ -86,17 +84,13 @@ const validate = values => {
 
 const AccountForm = props => {
     const {
-        dispatch,
         handleSubmit,
         pristine,
         submitting,
         intl: { formatMessage },
-        history,
     } = props;
     return (
-        <form
-            onSubmit={handleSubmit(values => dispatch(update(values, history)))}
-        >
+        <form onSubmit={handleSubmit}>
             {
                 <div>
                     <div>
@@ -147,13 +141,8 @@ const AccountForm = props => {
     );
 };
 
-AccountForm.propTypes = propTypes;
-
 export default withRouter(
     injectIntl(
-        reduxForm({
-            form: 'updateAccount', // a unique identifier for this form
-            validate,
-        })(AccountForm)
+        withForm(AccountForm, update, validate)
     )
 );

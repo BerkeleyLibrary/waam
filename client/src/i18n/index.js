@@ -1,8 +1,4 @@
-const ar = require('./ar.json');
+import ar from './ar.json';
+import en from './en.json';
 
-const en = require('./en.json');
-
-module.exports = {
-    ar,
-    en,
-};
+export default { ar, en };

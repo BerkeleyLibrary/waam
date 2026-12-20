@@ -1,105 +1,46 @@
-import React from 'react';
-import { Route, Redirect, Switch } from 'react-router-dom';
-import Loadable from 'react-loadable';
-import MyLoadingComponent from './components/MyLoadingComponent';
+import React, { lazy, Suspense } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Routed } from './router';
+import Loader from './components/shared/Loader';
 
-const Home = Loadable({
-    loader: () => import('./components/pages/Home'),
-    loading: MyLoadingComponent,
-});
+const Home = lazy(() => import('./components/pages/Home'));
+const About = lazy(() => import('./components/pages/About'));
+const Help = lazy(() => import('./components/pages/Help'));
+const FieldHelp = lazy(() => import('./components/pages/FieldSearchHelp'));
+const Subjects = lazy(() => import('./containers/Subjects'));
+const Authors = lazy(() => import('./containers/Authors'));
+const LoginPage = lazy(() => import('./components/pages/LoginPage'));
+const SignUpPage = lazy(() => import('./components/pages/SignUpPage'));
+const LogoutPage = lazy(() => import('./containers/Logout'));
+const AccountPage = lazy(() => import('./components/pages/AccountPage'));
+const Manuscripts = lazy(() => import('./containers/Manuscripts'));
+const NormalizedSubjects = lazy(() => import('./containers/NormalizedSubjects'));
+const Nisbas = lazy(() => import('./containers/Nisbas'));
+const NotFound = lazy(() => import('./components/pages/NotFound'));
 
-const About = Loadable({
-    loader: () => import('./components/pages/About'),
-    loading: MyLoadingComponent,
-});
-
-const Help = Loadable({
-    loader: () => import('./components/pages/Help'),
-    loading: MyLoadingComponent,
-});
-
-const FieldHelp = Loadable({
-    loader: () => import('./components/pages/FieldSearchHelp'),
-    loading: MyLoadingComponent,
-});
-
-const Subjects = Loadable({
-    loader: () => import('./containers/Subjects'),
-    loading: MyLoadingComponent,
-});
-
-const Authors = Loadable({
-    loader: () => import('./containers/Authors'),
-    loading: MyLoadingComponent,
-});
-
-const LoginPage = Loadable({
-    loader: () => import('./components/pages/LoginPage'),
-    loading: MyLoadingComponent,
-});
-
-const SignUpPage = Loadable({
-    loader: () => import('./components/pages/SignUpPage'),
-    loading: MyLoadingComponent,
-});
-
-const LogoutPage = Loadable({
-    loader: () => import('./containers/Logout'),
-    loading: MyLoadingComponent,
-});
-
-const AccountPage = Loadable({
-    loader: () => import('./components/pages/AccountPage'),
-    loading: MyLoadingComponent,
-});
-
-const Manuscripts = Loadable({
-    loader: () => import('./containers/Manuscripts'),
-    loading: MyLoadingComponent,
-});
-
-const NormalizedSubjects = Loadable({
-    loader: () => import('./containers/NormalizedSubjects'),
-    loading: MyLoadingComponent,
-});
-
-const Nisbas = Loadable({
-    loader: () => import('./containers/Nisbas'),
-    loading: MyLoadingComponent,
-});
-
-const NotFound = Loadable({
-    loader: () => import('./components/pages/NotFound'),
-    loading: MyLoadingComponent,
-});
+function Redirect({ to }) {
+    const from = useLocation();
+    return <Navigate to={to} state={{ from }} replace />;
+}
 
 export default (
-    <Switch>
-        <Route
-            exact
-            path="/"
-            render={props => (
-                <Redirect
-                    to={{
-                        pathname: `/home`,
-                        state: { from: props.location },
-                    }}
-                />
-            )}
-        />
-        <Route exact path="/home" component={Home} />
-        <Route path="/about" component={About} />
-        <Route path="/help" component={Help} />
-        <Route path="/field-help" component={FieldHelp} />
-        <Route path="/dashboard" component={AccountPage} />
-        <Route path="/authors" component={Authors} />
-        <Route path="/login" component={LoginPage} />
-        <Route path="/logout" component={LogoutPage} />
-        <Route path="/nisbas" component={Nisbas} />
-        <Route path="/subject-headings" component={NormalizedSubjects} />
-        <Route path="/titles" component={Manuscripts} />
-        <Route path="/sign-up" component={SignUpPage} />
-        <Route path="/subjects" component={Subjects} />
-        <Route component={NotFound} />
-    </Switch>
+    <Suspense fallback={<Loader />}>
+        <Routes>
+            <Route path="/" element={<Redirect to="/home" />} />
+            <Route path="/home" element={<Routed component={Home} />} />
+            <Route path="/about/*" element={<Routed component={About} />} />
+            <Route path="/help" element={<Routed component={Help} />} />
+            <Route path="/field-help" element={<Routed component={FieldHelp} />} />
+            <Route path="/dashboard/*" element={<Routed component={AccountPage} />} />
+            <Route path="/authors/*" element={<Routed component={Authors} />} />
+            <Route path="/login" element={<Routed component={LoginPage} />} />
+            <Route path="/logout" element={<Routed component={LogoutPage} />} />
+            <Route path="/nisbas/*" element={<Routed component={Nisbas} />} />
+            <Route path="/subject-headings/*" element={<Routed component={NormalizedSubjects} />} />
+            <Route path="/titles/*" element={<Routed component={Manuscripts} />} />
+            <Route path="/sign-up" element={<Routed component={SignUpPage} />} />
+            <Route path="/subjects/*" element={<Routed component={Subjects} />} />
+            <Route path="*" element={<Routed component={NotFound} />} />
+        </Routes>
+    </Suspense>
 );

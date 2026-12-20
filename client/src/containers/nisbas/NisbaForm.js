@@ -1,8 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Field, reduxForm } from 'redux-form';
+import { Field } from 'react-final-form';
+import withForm from '../../withForm';
 import { connect } from 'react-redux';
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import { addNisba } from '../../actions/nisbas';
 import DiacriticsWithArabicKeyBoard from '../../components/shared/DiacriticsWithArabicKeyBoard';
@@ -10,7 +11,7 @@ import DiacriticsWithArabicKeyBoard from '../../components/shared/DiacriticsWith
 import {
     renderTextField,
     renderMultiLineTextField,
-} from '../../components/shared/ReduxFormComponents';
+} from '../../components/shared/FormComponents';
 
 import { formFields, hiddenFormFields } from './nisbaFields';
 
@@ -39,7 +40,6 @@ const validate = values => {
 
 const Form = ({
     selectedNisba,
-    dispatch,
     handleSubmit,
     pristine,
     submitting,
@@ -48,7 +48,7 @@ const Form = ({
 }) => {
     return (
         <div>
-            <form onSubmit={handleSubmit(values => dispatch(addNisba(values)))}>
+            <form onSubmit={handleSubmit}>
                 <DiacriticsWithArabicKeyBoard />
                 {formFields.map((label, index) => {
                     const biLang = label.english && label.arabic && !label.dir;
@@ -175,20 +175,11 @@ const Form = ({
     );
 };
 
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Form.propTypes = propTypes;
-
 export default injectIntl(
     connect(({ nisbas: { selectedNisba } }) => ({
         initialValues: selectedNisba,
         selectedNisba,
     }))(
-        reduxForm({
-            form: 'add_update_nisba_form',
-            validate,
-        })(Form)
+        withForm(Form, addNisba, validate)
     )
 );

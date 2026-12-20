@@ -1,12 +1,8 @@
 import React from 'react';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import SignUpForm from '../../containers/signup/SignUpForm';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
 
 const messages = defineMessages({
     signup: {
@@ -20,12 +16,10 @@ const SignUpPage = props => {
         <div className="row">
             <div className="col-lg-6 col-md-8 offset-lg-3 offset-md-2">
                 <h2>{props.intl.formatMessage(messages.signup)}</h2>
-                <SignUpForm />
+                <SignUpForm validateOnBlur />
             </div>
         </div>
     );
 };
-
-SignUpPage.propTypes = propTypes;
 
 export default injectIntl(SignUpPage);

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import { getQueryString } from '../../utils/utils';
 
@@ -110,11 +110,5 @@ const SeeAlso = ({ pathname, query, refList, intl: { formatMessage } }) => {
         </div>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-SeeAlso.propTypes = propTypes;
 
 export default injectIntl(SeeAlso);

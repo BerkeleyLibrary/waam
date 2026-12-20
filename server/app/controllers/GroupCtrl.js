@@ -7,7 +7,7 @@ module.exports = {
         const { admin } = req.query;
         const where = [];
         // If admin, show hidden records.
-        if (admin !== 'true') {
+        if (admin !== 'true' || !req.user?.admin) {
             where.push({ hidden: null });
         }
         search(req, res, Group, where, null);

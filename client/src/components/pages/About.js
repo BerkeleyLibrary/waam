@@ -1,23 +1,19 @@
 import React from 'react';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../../intl';
 
-import { Route, Redirect } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Routed } from '../../router';
 
 import Collections from '../../containers/Collections';
 
 import History from './History';
 
 import Breadcrumb from '../shared/Breadcrumb';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
 
 const messages = defineMessages({
     pageTitle: {
@@ -63,17 +59,16 @@ const messages = defineMessages({
     },
 });
 
-const About = ({ match, intl: { formatMessage } }) => {
+const About = ({ location, intl: { formatMessage } }) => {
     const pageTitle = formatMessage(messages.pageTitle);
 
     return (
-        <div>
-            <Route path={`${match.url}/collections`} component={Collections} />
-            <Route path={`${match.url}/history`} component={History} />
+        <Routes>
+            <Route path="collections/*" element={<Routed component={Collections} />} />
+            <Route path="history" element={<Routed component={History} />} />
             <Route
-                exact
-                path={`${match.url}/index`}
-                render={() => (
+                path="index"
+                element={
                     <div>
                         <Breadcrumb
                             items={[
@@ -156,24 +151,11 @@ const About = ({ match, intl: { formatMessage } }) => {
                             <p>{formatMessage(messages.charles2)}</p>
                         </div>
                     </div>
-                )}
+                }
             />
-            <Route
-                exact
-                path={match.url}
-                render={props => (
-                    <Redirect
-                        to={{
-                            pathname: `${match.url}/index`,
-                            state: { from: props.location },
-                        }}
-                    />
-                )}
-            />
-        </div>
+            <Route index element={<Navigate to="index" state={{ from: location }} replace />} />
+        </Routes>
     );
 };
-
-About.propTypes = propTypes;
 
 export default injectIntl(About);

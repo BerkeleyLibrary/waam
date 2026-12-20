@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { Link, Route } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
+import { Routed } from '../router';
 
 import { connect } from 'react-redux';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import GoogleMapReact from 'google-map-react';
 
@@ -102,7 +103,6 @@ class Groups extends React.Component {
 
     render() {
         const {
-            match,
             groups: { isFetching, response: { results } },
             intl: { formatMessage },
         } = this.props;
@@ -111,15 +111,11 @@ class Groups extends React.Component {
         const groupsToShow = results.filter(group => !group.parentId);
 
         return (
-            <div>
+            <Routes>
+                <Route path=":name" element={<Routed component={IndividualCollection} />} />
                 <Route
-                    path={`${match.url}/:name`}
-                    component={IndividualCollection}
-                />
-                <Route
-                    exact
-                    path={match.url}
-                    render={() => (
+                    index
+                    element={
                         <div>
                             <Breadcrumb
                                 items={[
@@ -172,9 +168,9 @@ class Groups extends React.Component {
                                 </GoogleMapReact>
                             </div>
                         </div>
-                    )}
+                    }
                 />
-            </div>
+            </Routes>
         );
     }
 }
@@ -186,11 +182,5 @@ function mapStateToProps(state) {
         groups,
     };
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Groups.propTypes = propTypes;
 
 export default connect(mapStateToProps)(injectIntl(Groups));

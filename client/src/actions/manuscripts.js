@@ -63,7 +63,7 @@ export function fetchManuscripts(query) {
         dispatch(requestManuscripts(query));
         dispatch(fetchSeeAlso(query));
         const admin = !!(getState().auth.user && getState().auth.user.admin);
-        return get('/api/manuscripts', { admin, ...query })
+        return get('/api/manuscripts', { admin, ...query }, true)
             .then(json => {
                 if (json.error) {
                     return dispatch(genericError(json.error));
@@ -130,7 +130,7 @@ function fetchSingleManuscript(id, manuscripts) {
     } else {
         return dispatch => {
             dispatch(requestSingleManuscript());
-            return get(`/api/manuscripts/view/${id}`)
+            return get(`/api/manuscripts/view/${id}`, null, true)
                 .then(json => {
                     if (json.error) {
                         return dispatch(genericError(json.error));

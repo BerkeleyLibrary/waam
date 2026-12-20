@@ -1,8 +1,9 @@
 import React from 'react';
 
-import { Route, Redirect } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Routed } from '../../router';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import UpdateAccount from '../../containers/UpdateAccount';
 
@@ -25,23 +26,16 @@ const messages = defineMessages({
     },
 });
 
-const AccountPage = ({ match, intl: { formatMessage } }) => {
+const AccountPage = ({ location, intl: { formatMessage } }) => {
     return (
-        <div>
+        <Routes>
+            <Route path="x-references/*" element={<Routed component={CrossReferences} />} />
+            <Route path="update-account" element={<Routed component={UpdateAccount} />} />
+            <Route path="logins" element={<Routed component={Logins} />} />
+            <Route path="users/*" element={<Routed component={Users} />} />
             <Route
-                path={`${match.url}/x-references`}
-                component={CrossReferences}
-            />
-            <Route
-                path={`${match.url}/update-account`}
-                component={UpdateAccount}
-            />
-            <Route path={`${match.url}/logins`} component={Logins} />
-            <Route path={`${match.url}/users`} component={Users} />
-            <Route
-                exact
-                path={`${match.url}/index`}
-                render={() => (
+                path="index"
+                element={
                     <div>
                         <Breadcrumb
                             items={[
@@ -58,28 +52,11 @@ const AccountPage = ({ match, intl: { formatMessage } }) => {
 
                         <AccountInfo />
                     </div>
-                )}
+                }
             />
-            <Route
-                exact
-                path={match.url}
-                render={props => (
-                    <Redirect
-                        to={{
-                            pathname: `${match.url}/index`,
-                            state: { from: props.location },
-                        }}
-                    />
-                )}
-            />
-        </div>
+            <Route index element={<Navigate to="index" state={{ from: location }} replace />} />
+        </Routes>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-AccountPage.propTypes = propTypes;
 
 export default injectIntl(AccountPage);

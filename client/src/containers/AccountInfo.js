@@ -2,8 +2,6 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { withRouter } from 'react-router-dom';
-
 import CustomPaper from '../components/shared/CustomPaper';
 
 const AccountInfo = ({ auth }) => {
@@ -31,8 +29,4 @@ const AccountInfo = ({ auth }) => {
     );
 };
 
-export default withRouter(
-    connect(({ auth }) => {
-        return { auth };
-    })(AccountInfo)
-);
+export default connect(({ auth }) => ({ auth }))(AccountInfo);

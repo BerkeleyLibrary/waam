@@ -15,16 +15,13 @@ const User = sequelize.define(
         password: Sequelize.TEXT,
         admin: Sequelize.BOOLEAN,
         active: Sequelize.BOOLEAN,
-    },
-    {
-        instanceMethods: {
-            toJSON: function() {
-                const values = Object.assign({}, this.get());
-                delete values.password;
-                return values;
-            },
-        },
     }
 );
+
+User.prototype.toJSON = function() {
+    const values = this.get({ plain: true });
+    const { password, ...user } = values;
+    return user;
+};
 
 module.exports = User;

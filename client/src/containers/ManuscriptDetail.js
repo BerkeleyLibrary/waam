@@ -2,11 +2,10 @@ import React from 'react';
 import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../intl';
 import Modal from 'react-bootstrap/Modal';
 import Loader from '../components/shared/Loader';
 import CustomPaper from '../components/shared/CustomPaper';
@@ -763,12 +762,6 @@ class ManuscriptDetail extends React.Component {
         })();
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-ManuscriptDetail.propTypes = propTypes;
 
 export default connect(({ manuscripts, auth: { user } }) => ({
     manuscripts,

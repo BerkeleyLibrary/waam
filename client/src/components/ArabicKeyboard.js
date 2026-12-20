@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal } from 'react-bootstrap';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 const messages = defineMessages({
     title: {
@@ -170,11 +170,5 @@ class ArabicKeyboard extends React.Component {
         );
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-ArabicKeyboard.propTypes = propTypes;
 
 export default injectIntl(ArabicKeyboard);

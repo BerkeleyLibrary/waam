@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 import Breadcrumb from '../shared/Breadcrumb';
 
@@ -106,11 +106,5 @@ const History = ({ intl: { formatMessage } }) => {
         </div>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-History.propTypes = propTypes;
 
 export default injectIntl(History);

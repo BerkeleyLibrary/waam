@@ -5,11 +5,10 @@ import { connect } from 'react-redux';
 import { Link } from 'react-router-dom';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../intl';
 
 import Modal from 'react-bootstrap/Modal';
 
@@ -280,12 +279,6 @@ class NisbaDetail extends React.Component {
         })();
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-NisbaDetail.propTypes = propTypes;
 
 export default connect(({ nisbas, auth: { user } }) => ({ nisbas, user }))(
     injectIntl(NisbaDetail)

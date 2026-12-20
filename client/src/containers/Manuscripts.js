@@ -1,10 +1,11 @@
 import React from 'react';
 
-import { Link, Route, Switch } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
+import { Routed } from '../router';
 
 import { connect } from 'react-redux';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import {
     fetchManuscriptsIfNeeded,
@@ -80,7 +81,6 @@ class Manuscripts extends React.Component {
                 genericError,
                 response: { results, pagination },
             },
-            match,
             location,
             history,
             intl: { formatMessage },
@@ -97,20 +97,13 @@ class Manuscripts extends React.Component {
 
         return (
             <div className="manuscripts">
-                <Switch>
-                    <Route path={`${match.url}/add`} component={AddRecord} />
+                <Routes>
+                    <Route path="add" element={<Routed component={AddRecord} />} />
+                    <Route path="edit/:id" element={<Routed component={EditRecord} />} />
+                    <Route path=":id" element={<Routed component={ManuscriptDetail} />} />
                     <Route
-                        path={`${match.url}/edit/:id`}
-                        component={EditRecord}
-                    />
-                    <Route
-                        path={`${match.url}/:id`}
-                        component={ManuscriptDetail}
-                    />
-                    <Route
-                        exact
-                        path={match.url}
-                        render={() => (
+                        index
+                        element={
                             <div>
                                 <Breadcrumb
                                     items={[
@@ -127,7 +120,7 @@ class Manuscripts extends React.Component {
                                         <div className="text-right">
                                             {user && (
                                                 <Link
-                                                    to={`${match.url}/add`}
+                                                    to="add"
                                                     className="btn btn-outline-info btn-sm"
                                                 >
                                                     <i className="fas fa-plus" />{' '}
@@ -150,7 +143,6 @@ class Manuscripts extends React.Component {
                                     onSearch={values =>
                                         submitSearch(values, history, pageUrl)
                                     }
-                                    enableReinitialize={true}
                                     noResults={!results.length && !isFetching}
                                     advancedSearch={advancedSearch}
                                     switchSearch={() =>
@@ -197,9 +189,9 @@ class Manuscripts extends React.Component {
                                     }
                                 })()}
                             </div>
-                        )}
+                        }
                     />
-                </Switch>
+                </Routes>
             </div>
         );
     }
@@ -213,11 +205,5 @@ function mapStateToProps(state) {
         user,
     };
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Manuscripts.propTypes = propTypes;
 
 export default connect(mapStateToProps)(injectIntl(Manuscripts));

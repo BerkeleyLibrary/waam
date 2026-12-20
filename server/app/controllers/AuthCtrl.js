@@ -1,130 +1,68 @@
 const passport = require('passport');
-const bcrypt = require('bcrypt-nodejs');
-const { User } = require('../models/index');
-const { issueToken, userJson } = require('../utils/auth-util');
+const bcrypt = require('bcryptjs');
+const { User } = require('../models');
+const Token = require('../models/token');
+const { login, forget } = require('../utils/auth-util');
 
 module.exports = {
-    index: (req, res) => {},
+    me: (req, res) => res.json(req.user),
 
-    me: (req, res) => {
-        res.json(userJson(req.user));
+    userExists: async (req, res) => {
+        const { email } = req.query;
+        const user = typeof email === 'string' && (await User.findOne({ where: { email } }));
+        res.json({ status: !!user });
     },
 
-    userExists: (req, res) => {
-        User.findOne({
-            where: {
-                email: req.query.email,
-            },
-        }).then(user => {
-            if (user) {
-                return res.json({
-                    status: true,
-                });
-            }
-
-            return res.json({
-                status: false,
-            });
-        });
-    },
-
-    login: (req, res) => {
-        passport.authenticate('local-login', function(err, user, params) {
-            if (err) {
-                return res.json({ error: err.message });
-            }
-
-            if (!user && params) {
-                return res.json({ error: params.message });
-            }
-            if (!user) {
-                return res.json({ error: 'Invalid Login' });
-            }
-            req.login(user, {}, function(err) {
-                if (err) {
-                    return res.json({ error: err });
-                }
-
-                if (req.body.remember) {
-                    issueToken(user, function(err, token) {
-                        if (err) {
-                            console.log('error in auth contoller...', err);
-                            return res.json({ error: err });
-                        }
-
-                        res.cookie('remember_me', token, {
-                            path: '/',
-                            httpOnly: true,
-                            maxAge: 604800000,
-                        });
-
-                        return res.json(userJson(req.user));
-                    });
-                } else {
-                    return res.json(userJson(req.user));
-                }
-
-                /*if (req.body.remember) {
-                 req.session.cookie.maxAge = 1000 * 60 * 60 * 24 * 100;
-                 } else {
-                 req.session.cookie.expires = false;
-                 }*/
-            });
-        })(req, res);
-    },
-
-    signup: (req, res) => {
-        passport.authenticate('local-signup', function(err, user, params) {
-            if (err) {
-                return res.json({ error: err.message });
-            }
-
-            if (!user && params) {
-                return res.json({ error: params.message });
-            }
-
-            req.login(user, {}, function(err) {
-                if (err) {
-                    return res.json({ error: err });
-                }
-
-                return res.json(userJson(user));
-            });
-        })(req, res);
-    },
-
-    logout: (req, res, next) => {
-        res.clearCookie('remember_me');
-        req.logout(function(err) {
-            if (err) {
-                return next(err);
-            }
-            res.json({
-                msg: 'User logged out.',
-            });
-        });
-    },
-
-    update: (req, res) => {
-        const user = req.body;
-
-        const me = req.user;
-
-        const data = {
-            name: user.name,
-            password: user.password
-                ? bcrypt.hashSync(user.password, null, null)
-                : null,
-        };
-
-        const fields = ['name'];
-
-        if (data.password) {
-            fields.push('password');
+    login: (req, res, next) => {
+        if (typeof req.body?.email !== 'string' || typeof req.body.password !== 'string') {
+            return res.json({ error: 'Missing credentials' });
         }
+        passport.authenticate('local-login', (err, user, params) => {
+            if (err) return next(err);
+            if (!user) return res.json({ error: params?.message || 'Invalid Login' });
+            login(req, res, user, req.body.remember).then(() => res.json(user), next);
+        })(req, res, next);
+    },
 
-        User.update(data, { fields, where: { id: me.id } }).then(result => {
-            res.json(result);
+    signup: async (req, res) => {
+        const { email, password, fullName } = req.body;
+        if (typeof email !== 'string' || !email || typeof password !== 'string' || !password) {
+            return res.json({ error: 'Missing credentials' });
+        }
+        if (await User.findOne({ where: { email } })) {
+            return res.json({ error: 'That username is already taken.' });
+        }
+        const user = await User.create({
+            email,
+            password: await bcrypt.hash(password, 12),
+            admin: false,
+            active: false,
+            name: fullName,
         });
+        res.json(user);
+    },
+
+    logout: async (req, res, next) => {
+        await forget(req, res);
+        req.logout((err) => {
+            if (err) return next(err);
+            req.session.destroy((err) => {
+                if (err) return next(err);
+                res.clearCookie('connect.sid');
+                res.json({ msg: 'User logged out.' });
+            });
+        });
+    },
+
+    update: async (req, res) => {
+        const { name, password } = req.body;
+        const data = { name };
+        if (password) data.password = await bcrypt.hash(password, 12);
+        const result = await User.update(data, { where: { id: req.user.id } });
+        if (password) {
+            await Token.destroy({ where: { uid: req.user.id } });
+            res.clearCookie('remember_me');
+        }
+        res.json(result);
     },
 };

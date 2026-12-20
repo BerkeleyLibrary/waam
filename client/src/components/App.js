@@ -3,9 +3,10 @@ import React from 'react';
 import Header from '../containers/Header';
 import Footer from './shared/Footer';
 import routes from '../routes';
+import PageBoundary from './PageBoundary';
 import { GOOGLE_ANALYTICS_ACCOUNT_ID } from '../config/config';
 
-import { Route, withRouter } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 import ReactGA from 'react-ga4';
 
@@ -15,10 +16,11 @@ const logPageView = () => {
     ReactGA.set({ page: window.location.pathname });
     ReactGA.send({ hitType: 'pageview', page: window.location.pathname });
     window.scrollTo(0, 0);
-    return null;
 };
 
-const App = ({ location }) => {
+export default function App() {
+    const location = useLocation();
+    React.useEffect(logPageView, [location]);
     const isHome = location.pathname === '/home';
 
     const cssClassName = isHome ? 'main-content home' : 'main-content';
@@ -29,14 +31,11 @@ const App = ({ location }) => {
             <div className="container">
                 <div className="content-container">
                     <div className={cssClassName}>
-                        <Route path="/" component={logPageView} />
-                        {routes}
+                        <PageBoundary location={location}>{routes}</PageBoundary>
                     </div>
                 </div>
             </div>
             <Footer />
         </div>
     );
-};
-
-export default withRouter(App);
+}

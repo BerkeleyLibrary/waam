@@ -1,10 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
+import { injectIntl, defineMessages } from '../../intl';
 
 const messages = defineMessages({
     title: {
@@ -99,7 +95,5 @@ const Home = props => {
         </div>
     );
 };
-
-Home.propTypes = propTypes;
 
 export default injectIntl(Home);

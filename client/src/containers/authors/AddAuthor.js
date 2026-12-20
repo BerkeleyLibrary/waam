@@ -5,11 +5,10 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../../intl';
 
 import { cleanUpAuthors } from '../../actions/authors';
 
@@ -74,17 +73,11 @@ class AddAuthor extends React.Component {
                         />
                     </div>
                 )}
-                {!newRecord && <Form enableReinitialize={true} />}
+                {!newRecord && <Form />}
             </div>
         );
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-AddAuthor.propTypes = propTypes;
 
 export default connect(({ authors, auth: { user } }) => ({ authors, user }))(
     injectIntl(AddAuthor)

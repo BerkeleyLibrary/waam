@@ -6,7 +6,6 @@ import {
     RECEIVE_CROSS_REFERENCE_SEE_ALSO,
     REQUEST_CROSS_REFERENCE_SEE_ALSO,
     CROSS_REFERENCE_ERROR,
-    CLEAR_CROSS_REFERENCE_FORM,
     CREATED_CROSS_REFERENCE,
     CLEAR_CROSS_REFERENCES,
 } from './actionTypes';
@@ -17,12 +16,6 @@ function crossReferenceError(errorMsg) {
     return {
         type: CROSS_REFERENCE_ERROR,
         errorMsg,
-    };
-}
-
-function clearFrom() {
-    return {
-        type: CLEAR_CROSS_REFERENCE_FORM,
     };
 }
 
@@ -87,9 +80,9 @@ export function create(values) {
                     )
                 );
             } else {
-                dispatch(clearFrom());
                 dispatch(createdCrossReference());
                 dispatch(fetchCrossReferencesIfNeeded());
+                return true;
             }
         });
     };

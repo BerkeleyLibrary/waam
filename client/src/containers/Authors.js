@@ -2,9 +2,10 @@ import React from 'react';
 
 import { connect } from 'react-redux';
 
-import { Link, Route, Switch } from 'react-router-dom';
+import { Link, Route, Routes } from 'react-router-dom';
+import { Routed } from '../router';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../intl';
 
 import { fetchAuthorsIfNeeded } from '../actions/authors';
 
@@ -69,7 +70,6 @@ class Authors extends React.Component {
         const {
             authors: { isFetching, response: { results, pagination } },
             user,
-            match,
             location,
             history,
             intl: { formatMessage },
@@ -83,17 +83,13 @@ class Authors extends React.Component {
 
         return (
             <div className="authors">
-                <Switch>
-                    <Route path={`${match.url}/add`} component={AddAuthor} />
+                <Routes>
+                    <Route path="add" element={<Routed component={AddAuthor} />} />
+                    <Route path="edit/:id" element={<Routed component={EditAuthor} />} />
+                    <Route path=":id" element={<Routed component={AuthorDetail} />} />
                     <Route
-                        path={`${match.url}/edit/:id`}
-                        component={EditAuthor}
-                    />
-                    <Route path={`${match.url}/:id`} component={AuthorDetail} />
-                    <Route
-                        exact
-                        path={match.url}
-                        render={() => (
+                        index
+                        element={
                             <div>
                                 <Breadcrumb
                                     items={[
@@ -110,7 +106,7 @@ class Authors extends React.Component {
                                         <div className="text-right">
                                             {user && (
                                                 <Link
-                                                    to={`${match.url}/add`}
+                                                    to="add"
                                                     className="btn btn-outline-info btn-sm"
                                                 >
                                                     <i className="fas fa-plus" />{' '}
@@ -137,7 +133,6 @@ class Authors extends React.Component {
                                             '/authors'
                                         )
                                     }
-                                    enableReinitialize={true}
                                     initialValues={query}
                                     noResults={!results.length && !isFetching}
                                     pathname="/authors"
@@ -175,9 +170,9 @@ class Authors extends React.Component {
                                     }
                                 })()}
                             </div>
-                        )}
+                        }
                     />
-                </Switch>
+                </Routes>
             </div>
         );
     }
@@ -191,11 +186,5 @@ function mapStateToProps(state) {
         user,
     };
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Authors.propTypes = propTypes;
 
 export default connect(mapStateToProps)(injectIntl(Authors));

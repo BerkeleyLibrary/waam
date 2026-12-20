@@ -1,0 +1,158 @@
+/* Keep WAAM's existing spacing and typography with Bootstrap 5. */
+:root {
+    --bs-body-color: #212529;
+    --bs-border-radius: 0.25rem;
+    --bs-border-radius-sm: 0.2rem;
+    --bs-border-radius-lg: 0.3rem;
+    --bs-border-color: #ced4da;
+}
+.container,
+.row {
+    --bs-gutter-x: 30px;
+}
+@media (min-width: 1200px) {
+    .container {
+        max-width: 1140px;
+    }
+}
+h1 {
+    font-size: 2.5rem;
+}
+h2 {
+    font-size: 2rem;
+}
+h3 {
+    font-size: 1.75rem;
+}
+h4 {
+    font-size: 1.5rem;
+}
+a {
+    text-decoration: none;
+}
+a:hover {
+    text-decoration: underline;
+}
+ol,
+ul {
+    padding-left: 40px;
+}
+hr {
+    opacity: 1;
+}
+.text-right {
+    text-align: right !important;
+}
+.list-group {
+    padding-left: 0;
+    border-radius: 0.25rem;
+}
+.list-group-item {
+    padding: 0.75rem 1.25rem;
+    border-color: rgba(0, 0, 0, 0.125);
+}
+.list-group-item + .list-group-item {
+    border-top-width: 1px;
+    margin-top: -1px;
+}
+.breadcrumb {
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+}
+.breadcrumb-item + .breadcrumb-item::before {
+    float: none;
+    display: inline-block;
+}
+.card {
+    --bs-card-spacer-x: 1.25rem;
+    --bs-card-spacer-y: 1.25rem;
+    --bs-card-border-color: rgba(0, 0, 0, 0.125);
+}
+label {
+    margin-bottom: 0.5rem;
+}
+.form-group {
+    margin-bottom: 1rem;
+}
+.form-control {
+    color: #495057;
+    appearance: auto;
+}
+.form-control::placeholder {
+    color: #6c757d;
+}
+.input-group {
+    flex-wrap: nowrap;
+}
+.input-group-append {
+    display: flex;
+}
+.input-group-text {
+    color: #495057;
+    background-color: #e9ecef;
+    border-radius: 0 0.25rem 0.25rem 0;
+}
+.btn-outline-primary {
+    --bs-btn-color: #007bff;
+    --bs-btn-border-color: #007bff;
+    --bs-btn-hover-bg: #007bff;
+    --bs-btn-hover-border-color: #007bff;
+    --bs-btn-disabled-color: #007bff;
+    --bs-btn-disabled-border-color: #007bff;
+}
+.btn-outline-info {
+    --bs-btn-color: #17a2b8;
+    --bs-btn-border-color: #17a2b8;
+    --bs-btn-hover-bg: #17a2b8;
+    --bs-btn-hover-border-color: #17a2b8;
+    --bs-btn-hover-color: white;
+}
+.btn-sm {
+    font-size: 0.875rem;
+}
+.alert {
+    padding: 0.75rem 1.25rem;
+}
+.alert-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+.table > :not(caption) > * > * {
+    padding: 0.75rem;
+    background-color: transparent;
+    border-top: 1px solid #dee2e6;
+    border-bottom: 0;
+}
+.breadcrumb-item.active {
+    color: #6c757d;
+}
+select.form-control {
+    height: calc(1.5em + 0.75rem + 2px);
+}
+.navbar-toggler {
+    color: rgba(0, 0, 0, 0.5);
+    border-color: rgba(0, 0, 0, 0.1);
+}
+.navbar-toggler-icon {
+    opacity: 0.77;
+}
+.btn-outline-secondary {
+    --bs-btn-disabled-color: #6c757d;
+}
+.fas {
+    width: 1em;
+}
+.fa-chevron-left {
+    width: 0.625em;
+}
+.fa-keyboard {
+    width: 1.125em;
+}
+.fa-times {
+    width: 0.6875em;
+}
+.fa-plus,
+.fa-minus {
+    width: 0.875em;
+}

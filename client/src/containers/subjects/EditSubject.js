@@ -5,11 +5,10 @@ import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 
 import {
-    intlShape,
     injectIntl,
     defineMessages,
     FormattedMessage,
-} from 'react-intl';
+} from '../../intl';
 
 import {
     cleanUpSingleSubject,
@@ -87,18 +86,12 @@ class EditSubject extends React.Component {
                     </div>
                 )}
                 {!newRecord && (
-                    <Form enableReinitialize={true} hiddenFields="true" />
+                    <Form hiddenFields="true" />
                 )}
             </div>
         );
     }
 }
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-EditSubject.propTypes = propTypes;
 
 export default connect(({ subjects, auth: { user } }) => ({ subjects, user }))(
     injectIntl(EditSubject)

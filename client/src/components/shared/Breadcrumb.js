@@ -2,7 +2,7 @@ import React from 'react';
 
 import { Link } from 'react-router-dom';
 
-import { intlShape, injectIntl, defineMessages } from 'react-intl';
+import { injectIntl, defineMessages } from '../../intl';
 
 const labels = defineMessages({
     home: {
@@ -63,11 +63,5 @@ const Breadcrumb = ({ items, intl: { formatMessage } }) => {
         </ol>
     );
 };
-
-const propTypes = {
-    intl: intlShape.isRequired,
-};
-
-Breadcrumb.propTypes = propTypes;
 
 export default injectIntl(Breadcrumb);

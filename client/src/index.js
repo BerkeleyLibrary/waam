@@ -1,17 +1,16 @@
-import 'url-search-params-polyfill';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import '@fortawesome/fontawesome-free/css/all.min.css';
+import './bootstrap.css';
 import './index-scss-compiled.css';
 
 import React from 'react';
-import ReactDOM from 'react-dom';
-import * as serviceWorker from './serviceWorker';
-
+import { createRoot } from 'react-dom/client';
 import Root from './containers/Root';
-import pkg from '../package.json';
+import { version } from '../package.json';
 
-ReactDOM.render(<Root />, document.getElementById('root'));
+createRoot(document.getElementById('root')).render(<Root />);
 
-// If you want your app to work offline and load faster, you can change
-// unregister() to register() below. Note this comes with some pitfalls.
-// Learn more about service workers: http://bit.ly/CRA-PWA
-serviceWorker.unregister();
-window.__APP_VER__ = pkg.version;
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.ready.then(registration => registration.unregister());
+}
+window.__APP_VER__ = version;

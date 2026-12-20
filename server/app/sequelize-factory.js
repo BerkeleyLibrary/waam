@@ -2,7 +2,6 @@ const Sequelize = require('sequelize');
 const db = require('../config/database');
 
 const sequelize = new Sequelize(db.connectionString, {
-    operatorsAliases: false,
     logging: false,
     pool: {
         max: 5,

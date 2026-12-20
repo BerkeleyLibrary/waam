@@ -99,7 +99,7 @@ export function fetchAuthors(query) {
         dispatch(requestAuthors(query));
         dispatch(fetchSeeAlso(query));
         const admin = !!(getState().auth.user && getState().auth.user.admin);
-        return get('/api/authors', { admin, ...query })
+        return get('/api/authors', { admin, ...query }, true)
             .then(json => {
                 if (json.error) {
                     return dispatch(genericError(json.error));
@@ -160,7 +160,7 @@ export function receiveSingleAuthor(author) {
 function fetchSingleAuthor(id) {
     return dispatch => {
         dispatch(requestSingleAuthor());
-        return get(`/api/authors/view/${id}`)
+        return get(`/api/authors/view/${id}`, null, true)
             .then(json => {
                 if (json.error) {
                     return dispatch(genericError(json.error));
